@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .pii import KINDS, PATTERN_KINDS, find_clues, find_patterns, find_sensitive
+from .pii import _LO, _UP, KINDS, PATTERN_KINDS, find_clues, find_patterns, find_sensitive
 
 # Source decides who wins when two detections overlap, and what is ticked by default.
 SOURCE_KNOWN = "known"          # from the NGO's own records or always-hide list
@@ -22,18 +22,60 @@ SOURCE_TOPIC = "topic"          # protected topic such as health or religion; st
 _PRIORITY = {SOURCE_MANUAL: 0, SOURCE_KNOWN: 1, SOURCE_PATTERN: 2, SOURCE_SUGGESTED: 3, SOURCE_CLUE: 4,
              SOURCE_TOPIC: 5}
 
-_HONORIFIC = re.compile(
-    r"\b(?:Mr|Mrs|Ms|Miss|Dr|Mallam|Malam|Alhaji|Alhaja|Hajiya|Chief|Pastor|Rev|"
-    r"Madam|Mama|Baba|Barr|Engr|Prof)\.?\s+((?:[A-Z][a-z'’-]+)(?:[ \t]+[A-Z][a-z'’-]+){0,2})"
-)
-_TITLE = re.compile(r"^(?:mr|mrs|ms|miss|dr|mallam|malam|alhaji|alhaja|hajiya|chief|pastor|rev|madam|mama|baba|"
-                    r"barr|engr|prof)\.?\s+")
+# One name word, in any European spelling: "Hadiza", "Müller", "Łukasz", "O'Brien", "McDonald", "Jean-Luc".
+_NAME = rf"[{_UP}](?:[{_LO}'’-]|(?:(?<=['’-])|(?<=Mc)|(?<=Mac))[{_UP}])*[{_LO}]"
+# Small words inside European names: "van der Berg", "de la Cruz", "di Stefano", Irish "Seán Ó Briain".
+_PARTICLE = r"(?:van|von|der|den|de|del|della|degli|di|da|dos|das|du|la|le|zu|ter|ten|af|av|bin|ibn|Ó|Ní|Nic|Mac|Uí)"
+_FULL_NAME = rf"{_NAME}(?:[ \t]+(?:{_PARTICLE}[ \t]+){{0,2}}{_NAME}){{0,2}}"
+_TITLES = (r"Mr|Mrs|Ms|Mx|Miss|Dr|Mallam|Malam|Alhaji|Alhaja|Hajiya|Chief|Pastor|Rev|Madam|Mama|Baba|Barr|Engr|"
+           r"Prof|Sir|Dame|Herr|Frau|Hr|Fr|Monsieur|Madame|Mademoiselle|Mme|Mlle|M(?=\.)|Señor|Señora|"
+           r"Señorita|Sr|Sra|Srta|Don|Doña|Dona|Signor|Signora|Signorina|Sig|Sig\.ra|Dott|Dott\.ssa|Dhr|Mevr|"
+           r"Mevrouw|Meneer|Pani|Senhor|Senhora")
+_HONORIFIC = re.compile(rf"\b(?:{_TITLES})\.?\s+({_FULL_NAME})")
+_TITLE = re.compile(rf"^(?:{_TITLES.lower()})\.?\s+")
+# "My name is ..." in English and the main EU languages; the name itself must be capitalised.
 _INTRO = re.compile(
-    r"\b(?:my name is|named|called|name:)\s+((?:[A-Z][a-z'’-]+)(?:[ \t]+[A-Z][a-z'’-]+){0,2})",
-    re.IGNORECASE,
-)
-# Two to four capitalised words in a row ("Hadiza Ibrahim", "The Kano Office").
-_CAPS_RUN = re.compile(r"\b[A-Z][a-z'’-]+(?:[ \t]+[A-Z][a-z'’-]+){1,3}\b")
+    r"(?i:\b(?:my name is|named|called|name:|je m['’]appelle|mon nom est|nom\s?:|ich heiße|ich heisse|"
+    r"mein name ist|me llamo|mi nombre es|nombre:|mi chiamo|il mio nome è|nome:|mijn naam is|ik heet|naam:|"
+    r"nazywam się|chamo-me|o meu nome é|meu nome é|jag heter|mit navn er|nimeni on))"
+    rf"\s+({_FULL_NAME})")
+# Two to four capitalised words in a row ("Hadiza Ibrahim", "The Kano Office", "Jan van der Berg").
+_CAPS_RUN = re.compile(rf"\b{_NAME}(?:[ \t]+(?:{_PARTICLE}[ \t]+){{0,2}}{_NAME}){{1,3}}\b")
+# Common European first names, suggested (unticked) even on their own: "Sophie said she would come back."
+# Names that are also ordinary English words (May, Will, Rose, Grace, Mark, Jan, Christian) are left out.
+_EU_FIRST_NAMES = """
+Lukas Leon Jonas Elias Felix Maximilian Paul Ben Emil Moritz Tobias Florian Sebastian Stefan Jürgen Klaus Uwe
+Dieter Wolfgang Helmut Günter Horst Matthias Andreas Thomas Markus Johannes Alexander Hannah Lena Leonie Lea Mia
+Emma Sophie Sofia Marie Laura Julia Katharina Ursula Brigitte Sabine Petra Monika Andrea Claudia Susanne Stefanie
+Nicole Birgit Heike Karin Gisela Ingrid Renate Jutta
+Jean Pierre Jacques Michel Philippe Alain Nicolas François Francois Julien Mathieu Antoine Louis Hugo Théo Lucas
+Gabriel Arthur Raphaël Jules Léo Mathis Nathan Clément Baptiste Guillaume Olivier Sébastien Thierry Benoît Yves
+Céline Camille Manon Chloé Léa Inès Ines Juliette Louise Zoé Élodie Nathalie Isabelle Sylvie Catherine Françoise
+Monique Martine Christine Valérie Sandrine Aurélie Émilie Margaux Amélie
+José Jose Antonio Manuel Francisco Javier Carlos Miguel Alejandro Pablo Sergio Jorge Alberto Fernando Rafael Diego
+Álvaro Adrián Daniel Raúl Rubén Iván Óscar Jesús Ignacio Gonzalo María Maria Carmen Lucía Ana Isabel Pilar
+Dolores Teresa Cristina Marta Elena Raquel Beatriz Silvia Sara Paula Nuria Montserrat Rocío Inmaculada Josefa
+Giuseppe Giovanni Francesco Mario Luigi Marco Alessandro Lorenzo Matteo Leonardo Riccardo Davide Stefano Paolo
+Roberto Massimo Salvatore Vincenzo Gianluca Federico Simone Fabio Giulia Chiara Francesca Valentina Alessia Martina
+Federica Elisa Giorgia Ginevra Beatrice Anna Giuseppina Lucia Angela Paola Roberta Simona
+Pieter Hendrik Cornelis Willem Daan Bram Thijs Ruben Sanne Anouk Femke Lotte Eva Lieke Maartje Marieke Annelies
+Joost Jeroen Sjoerd Wouter
+João Joao Rodrigo Martim Tiago Duarte Gonçalo Afonso Rui Nuno Pedro Luís Joana Mariana Leonor Matilde Carolina
+Rita Catarina Margarida Conceição
+Piotr Krzysztof Andrzej Tomasz Paweł Michał Marcin Łukasz Lukasz Jakub Kacper Mateusz Wojciech Grzegorz Stanisław
+Zbigniew Jerzy Agnieszka Katarzyna Małgorzata Magdalena Joanna Ewa Barbara Krystyna Aleksandra Zofia Zuzanna
+Natalia Weronika Dorota Beata Halina
+Erik Lars Anders Johan Nils Magnus Mikael Henrik Oskar Björn Sven Gunnar Astrid Sigrid Kerstin Elin Freja Linnéa
+Annika Birgitta Mette Søren Jens Mads Aino Eino Juha Jukka Mikko Matti Timo Pekka Tuula Päivi Liisa
+Siobhán Niamh Aoife Saoirse Ciara Sinéad Róisín Caoimhe Seán Pádraig Ciarán Oisín Cian Eoin Darragh Conor Declan
+Fiona Mairéad
+Giorgos Georgios Dimitris Konstantinos Nikolaos Ioannis Panagiotis Vasilis Eleni Aikaterini Vasiliki Despina Athina
+Gheorghe Vasile Mihai Andrei Alexandru Ionuț Ioana Mihaela Andreea Florin Bogdan
+Jiří Petr Josef Pavel Jaroslav Tomáš Lucie Jana Tereza Hana
+László István József Zoltán Gábor Zsófia Erzsébet Katalin Ildikó
+Ivan Marko Luka Ivana Mateja
+""".split()
+_FIRST_NAME = re.compile(r"(?<!\w)(?:" + "|".join(sorted(set(_EU_FIRST_NAMES), key=len, reverse=True)) + r")(?!\w)")
 # Capitalised only because they start a sentence; dropped from the front of a run.
 _LEADING = {"the", "a", "an", "this", "that", "these", "those", "she", "he", "they", "we", "our", "her", "his",
             "their", "my", "your", "on", "in", "at", "from", "to", "for", "with", "after", "before", "when",
@@ -43,7 +85,11 @@ _LEADING = {"the", "a", "an", "this", "that", "these", "those", "she", "he", "th
             # ponytail: verbs that start case notes ("Met Amina Yusuf"). Not "Said" or "Will": also names.
             "met", "saw", "visited", "called", "asked", "told", "spoke", "informed", "referred", "contacted",
             "interviewed", "accompanied", "attended", "found", "gave", "brought", "took", "helped", "supported",
-            "thanked", "thank", "thanks", "hello", "hi", "ask", "tell", "call", "contact", "refer", "remind"}
+            "thanked", "thank", "thanks", "hello", "hi", "ask", "tell", "call", "contact", "refer", "remind",
+            # European articles and openers, capitalised only at the start of a sentence
+            "der", "die", "das", "dem", "ein", "eine", "und", "le", "les", "un", "une", "et", "el", "los", "las",
+            "il", "lo", "gli", "una", "het", "een", "en", "och", "og", "bonjour", "hallo", "hola",
+            "ciao", "liebe", "lieber", "cher", "chère", "querida", "querido", "caro", "cara", "beste"}
 
 _TOKEN = re.compile(r"\[\s*(" + "|".join(KINDS) + r")[ _](\d+)\s*\]|\b(" + "|".join(KINDS) + r")_(\d+)\b",
                     re.IGNORECASE)
@@ -152,6 +198,10 @@ class Detector:
                 if len(words) >= 2 and len(words[0]) >= 3:
                     found.append(Detection(start, m.end(), text[start:m.end()], "PERSON", SOURCE_SUGGESTED, False,
                                            "Possible name"))
+            # A common European first name on its own. A full name around it is longer and wins.
+            for m in _FIRST_NAME.finditer(text):
+                found.append(Detection(m.start(), m.end(), m.group(0), "PERSON", SOURCE_SUGGESTED, False,
+                                       "Common first name"))
 
         found = [d for d in found if _norm(d.text) not in self.never]
         return resolve_overlaps(found)

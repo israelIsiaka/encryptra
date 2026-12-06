@@ -307,3 +307,29 @@ def test_pdf_text_is_read_and_scans_and_passwords_are_refused(tmp_path: Path):
     _pdf(tmp_path / "locked.pdf", "Dear Hadiza Ibrahim", password="secret")
     with pytest.raises(documents.FileReadError, match="password"):
         documents.load_any_text(tmp_path / "locked.pdf")
+
+
+@pytest.mark.parametrize("text, name", [
+    ("Herr Müller kam gestern.", "Müller"),
+    ("Mme Dupont a appelé.", "Dupont"),
+    ("La Señora María José García llamó.", "María José García"),
+    ("Dr. Jan van der Berg signed it.", "Jan van der Berg"),
+    ("Je m'appelle Élodie Martin.", "Élodie Martin"),
+    ("Mr O'Brien and Mr McDonald came.", "O'Brien"),
+])
+def test_european_names_after_a_title_are_ticked(text, name):
+    found = {d.text: (d.kind, d.enabled) for d in masking.Detector().find(text)}
+    assert found.get(name) == ("PERSON", True), found
+
+
+def test_european_names_are_suggested():
+    found = {d.text: (d.enabled, d.label) for d in masking.Detector().find(
+        "We met Seán Ó Briain and Zofia Łukasiewicz. Łukasz said he would come back.")}
+    assert found["Seán Ó Briain"] == (False, "Possible name")
+    assert found["Zofia Łukasiewicz"] == (False, "Possible name")
+    assert found["Łukasz"] == (False, "Common first name")   # a first name on its own
+
+
+def test_titles_that_are_also_words_do_not_tick_names():
+    found = {d.text: d.enabled for d in masking.Detector().find("The Pan African Congress met Lady Health Workers.")}
+    assert not any(found.values()), found

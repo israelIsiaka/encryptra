@@ -15,10 +15,10 @@ from PySide6.QtWidgets import QFrame, QInputDialog, QLabel, QPushButton, QVBoxLa
 from ..core import documents
 
 APP_NAME = "Encryptra"
-TAGLINE = "NGO Privacy Helper. Protect the people you serve."
+TAGLINE = "Privacy Helper. Protect the people you serve."
 # Old name kept for storage: the key vault folder and preferences are found by it, so renaming them would lose keys.
 STORAGE_NAME = "NGO Privacy Helper"
-FILE_MANAGER = "Finder" if sys.platform == "darwin" else "File Explorer"
+FILE_MANAGER = {"darwin": "Finder", "win32": "File Explorer"}.get(sys.platform, "File Manager")
 
 STYLE = """
 QListWidget#sidebar { border: none; background: palette(window); padding: 8px 6px; outline: 0; }

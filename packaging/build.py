@@ -4,6 +4,7 @@
 
 macOS   -> dist/Encryptra-<version>-macOS-<arch>.dmg
 Windows -> dist/Encryptra-<version>-Windows-Setup.exe  (needs Inno Setup 6)
+Linux   -> dist/Encryptra-<version>-Linux-x86_64.tar.gz  (unpack, run ./install.sh)
 """
 
 import os
@@ -54,6 +55,17 @@ def windows_installer() -> Path:
     return DIST / f"Encryptra-{VERSION}-Windows-Setup.exe"
 
 
+def linux_tarball() -> Path:
+    """The app folder plus install.sh, which installs for this user only (no sudo)."""
+    stage_name = f"Encryptra-{VERSION}-Linux-x86_64"
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp) / stage_name
+        shutil.copytree(DIST / NAME, stage / NAME, symlinks=True)
+        shutil.copy2(ROOT / "packaging" / "linux" / "install.sh", stage / "install.sh")
+        out = shutil.make_archive(str(DIST / stage_name), "gztar", tmp, stage_name)   # keeps file modes
+    return Path(out)
+
+
 def main() -> None:
     pyinstaller()
     if sys.platform == "darwin":
@@ -61,7 +73,7 @@ def main() -> None:
     elif sys.platform == "win32":
         out = windows_installer()
     else:
-        out = DIST / NAME
+        out = linux_tarball()
     print(f"\nBuilt {out}")
 
 

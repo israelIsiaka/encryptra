@@ -72,3 +72,70 @@ def test_identifying_descriptions_are_listed_for_staff():
     assert found["daughter of the chief imam"] == ("DESCRIPTION", False)
     assert "The only nurse" in found and "Kano Clinic" not in str(found["The only nurse"])
     assert masking.Detector(suggest_names=False).find("Only one child came.") == []   # too vague to flag
+
+
+# ---- Europe -------------------------------------------------------------------------------------
+@pytest.mark.parametrize("text, value, kind", [
+    ("DNI 12345678Z en el expediente", "12345678Z", "ID"),
+    ("Su NIE es X1234567L.", "X1234567L", "ID"),
+    ("Numéro 1 85 05 78 006 084 91 sur la carte", "1 85 05 78 006 084 91", "ID"),
+    ("Codice fiscale RSSMRA85T10A562S allegato", "RSSMRA85T10A562S", "ID"),
+    ("Personnummer 850709-9805 i ärendet", "850709-9805", "ID"),
+    ("Henkilötunnus 131052-308T on tallessa", "131052-308T", "ID"),
+    ("PPS 1234567T on the form", "1234567T", "ID"),
+    ("CNP 1960823412348 in dosar", "1960823412348", "ID"),
+    ("Rijksregister 85.07.30-033.28 genoteerd", "85.07.30-033.28", "ID"),
+    ("Invoice to DE123456789 last week", "DE123456789", "ID"),
+    ("P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<", "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<", "ID"),
+    ("Donation from 0x52908400098527886E0F7030069857D2E4169EE7 received",
+     "0x52908400098527886E0F7030069857D2E4169EE7", "ONLINE"),
+    ("Appelez le 06 12 34 56 78 demain", "06 12 34 56 78", "PHONE"),
+    ("Ring 07700 900123 after six", "07700 900123", "PHONE"),
+    ("Handy 0151 23456789 bitte", "0151 23456789", "PHONE"),
+    ("Chiamare 333 1234567 domani", "333 1234567", "PHONE"),
+    ("Llamar al 612 345 678 hoy", "612 345 678", "PHONE"),
+    ("Adresse: 10115 Berlin", "10115", "PLACE"),
+    ("Post to D02 X285 Dublin", "D02 X285", "PLACE"),
+    ("Wohnt in der Hauptstraße 12 seit Mai", "Hauptstraße 12", "PLACE"),
+    ("Elle habite 12 rue de Rivoli à Paris", "12 rue de Rivoli", "PLACE"),
+    ("Abita in Via Roma 10 a Milano", "Via Roma 10", "PLACE"),
+    ("Geboren am 12. März 2024 in Köln", "12. März 2024", "DATE"),
+    ("Nació el 3 de mayo de 1990", "3 de mayo de 1990", "DATE"),
+    ("Voiture AB-123-CD garée", "AB-123-CD", "VEHICLE"),
+    ("Coche 1234 BCD aparcado", "1234 BCD", "VEHICLE"),
+])
+def test_european_identifiers(text, value, kind):
+    assert (value, kind) in kinds(text), kinds(text)
+
+
+@pytest.mark.parametrize("text", [
+    "El número 12345678A no es válido",            # wrong check letter
+    "Numéro 1 85 05 78 006 084 92 faux",            # wrong NIR key
+    "Numărul 1960823412349 greșit",                # wrong CNP check digit
+    "Number 1234567A is a typo",                   # wrong PPSN letter
+    "Order 123456-7890 is not a date",             # not a Nordic ID
+])
+def test_european_ids_need_a_valid_check(text):
+    """Unlabelled numbers count only with the right check digit. (After a label such as DNI, any
+    number is hidden, which the labelled-ID rule already covers.)"""
+    assert "ID" not in {k for _, k in kinds(text)}, kinds(text)
+
+
+@pytest.mark.parametrize("text", [
+    "The meeting took place Monday 12 May",
+    "As shown by Okafor et al. Smith 2020 found the same",
+    "In 2024 MSF reported more cases",
+    "The 3rd Brigade 3 unit moved on",
+])
+def test_no_european_false_alarms(text):
+    found = {k for _, k in kinds(text)} - {"SENSITIVE", "DESCRIPTION", "DATE"}
+    assert not found, kinds(text)
+
+
+def test_ages_are_listed_for_staff():
+    found = {d.text: (d.kind, d.enabled, d.label) for d in masking.Detector(suggest_names=False).find(
+        "She is aged 34. Her son, a 7-year-old, and her mother (82 años) came too. She is 34.")}
+    assert found["aged 34"] == ("DESCRIPTION", False, "Age")
+    assert found["7-year-old"] == ("DESCRIPTION", False, "Age")
+    assert found["82 años"] == ("DESCRIPTION", False, "Age")
+    assert "34" not in found

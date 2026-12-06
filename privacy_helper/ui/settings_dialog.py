@@ -144,6 +144,8 @@ class SettingsDialog(QDialog):
         self.shortcuts = ShortcutsForm(hotkeys.saved())
         if hotkeys.Hotkeys.supported_here():
             tabs.addTab(self.shortcuts, "Shortcuts")
+        elif sys.platform.startswith("linux"):
+            tabs.addTab(linux_shortcuts_help(), "Shortcuts")
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
@@ -234,6 +236,25 @@ class SettingsDialog(QDialog):
         QMessageBox.information(self, "Keys Restored",
                                 "Your keys were restored. From now on, use the master password of the backup.")
         self.reject()   # the settings shown were from before the restore
+
+
+def linux_shortcuts_help() -> QWidget:
+    """Linux has no shortcut API that works on every desktop, so staff add the shortcuts in system settings."""
+    box = QWidget()
+    lay = QVBoxLayout(box)
+    lay.addWidget(hint(
+        "To hide or restore copied text from any app, add two keyboard shortcuts in your system settings.\n\n"
+        "GNOME (Ubuntu, Fedora): Settings › Keyboard › View and Customise Shortcuts › Custom Shortcuts.\n"
+        "KDE: System Settings › Keyboard › Shortcuts › Add New › Command or Script.\n\n"
+        "Use these commands, with keys of your choice such as Ctrl+Alt+H and Ctrl+Alt+R:"))
+    # The installed app's full path: desktop shortcuts do not always see ~/.local/bin on the PATH.
+    exe = f'"{sys.executable}"' if getattr(sys, "frozen", False) else "encryptra"
+    for flag in ("--hide", "--restore"):
+        line = QLineEdit(f"{exe} {flag}")
+        line.setReadOnly(True)
+        lay.addWidget(line)
+    lay.addStretch(1)
+    return box
 
 
 class ShortcutsForm(QWidget):

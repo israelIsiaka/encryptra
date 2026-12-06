@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import getpass
 import hashlib
+import os
 import sys
 import traceback
 from pathlib import Path
@@ -437,13 +438,40 @@ class ActivityWatcher(QObject):
 SERVER_NAME = "ngo-privacy-helper-" + hashlib.sha256(getpass.getuser().encode()).hexdigest()[:16]
 
 
-def hand_over_to_running_copy(paths: list[str]) -> bool:
-    """If the app is already open, send it the files to open and return True."""
+def server_name() -> str:
+    """Where copies of the app find each other.
+
+    On Linux a bare name becomes a socket in /tmp, which every user shares: another user could create it
+    first, so this app would hand its files to them and quit. The runtime folder belongs to this user only.
+    macOS and Windows already keep local sockets per user.
+    """
+    if sys.platform.startswith("linux"):
+        run = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.RuntimeLocation)
+        if not run:   # Qt refuses a runtime folder someone else created; use one in our own home instead
+            own = Path.home() / ".cache" / "encryptra"
+            own.mkdir(parents=True, exist_ok=True)
+            own.chmod(0o700)
+            run = str(own)
+        return str(Path(run) / "encryptra.sock")
+    return SERVER_NAME
+
+
+QUICK_FLAGS = {"--hide": HIDE, "--restore": RESTORE}   # Linux: system shortcuts run `encryptra --hide`
+
+
+def parse_args(args: list[str]) -> tuple[list[str], str | None]:
+    """The files to open, and the pop-up to show (HIDE, RESTORE or None)."""
+    mode = next((QUICK_FLAGS[a] for a in args if a in QUICK_FLAGS), None)
+    return [a for a in args if a not in QUICK_FLAGS and Path(a).is_file()], mode
+
+
+def hand_over_to_running_copy(paths: list[str], mode: str | None = None) -> bool:
+    """If the app is already open, send it the files to open (or the pop-up to show) and return True."""
     sock = QLocalSocket()
-    sock.connectToServer(SERVER_NAME)
+    sock.connectToServer(server_name())
     if not sock.waitForConnected(500):
         return False
-    sock.write(("\n".join(paths) + "\n").encode("utf-8"))
+    sock.write(("\n".join(paths + ([f"@{mode}"] if mode else [])) + "\n").encode("utf-8"))
     sock.waitForBytesWritten(1000)
     sock.disconnectFromServer()
     return True
@@ -452,15 +480,21 @@ def hand_over_to_running_copy(paths: list[str]) -> bool:
 def listen_for_other_copies(window: MainWindow) -> QLocalServer:
     server = QLocalServer(window)
     server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)   # same user only
-    QLocalServer.removeServer(SERVER_NAME)    # clears a stale socket left by a crash
-    server.listen(SERVER_NAME)
+    name = server_name()
+    QLocalServer.removeServer(name)    # clears a stale socket left by a crash
+    server.listen(name)
 
     def accept() -> None:
         sock = server.nextPendingConnection()
         buffer = bytearray()
 
         def finish() -> None:
-            for line in bytes(buffer).decode("utf-8", "replace").splitlines():
+            lines = bytes(buffer).decode("utf-8", "replace").splitlines()
+            mode = next((m for m in (HIDE, RESTORE) if f"@{m}" in lines), None)
+            if mode:
+                window.popup.start(mode)
+                return
+            for line in lines:
                 if line.strip() and Path(line).is_file():
                     window.open_path(Path(line))
             window.showNormal()
@@ -491,10 +525,16 @@ def main() -> int:
     QApplication.setApplicationDisplayName(APP_NAME)
     QApplication.setOrganizationName("Startbench")
     QApplication.setApplicationVersion(__version__)
+    if sys.platform.startswith("linux") and "QT_QPA_PLATFORM" not in os.environ and os.environ.get("DISPLAY"):
+        # Wayland stops apps raising their own windows and reading the clipboard from the background,
+        # which the shortcut pop-up needs. Through XWayland both work.
+        os.environ["QT_QPA_PLATFORM"] = "xcb;wayland"   # Wayland if the X libraries are missing
     app = Application(sys.argv)
-    # Windows passes opened files as arguments; macOS turns them into FileOpen events (handled above).
-    paths = [a for a in sys.argv[1:] if Path(a).is_file()] if sys.platform != "darwin" else []
-    if hand_over_to_running_copy(paths):
+    # Windows and Linux pass opened files as arguments; macOS turns them into FileOpen events (handled above).
+    paths, mode = parse_args(sys.argv[1:])
+    if sys.platform == "darwin":
+        paths = []
+    if hand_over_to_running_copy(paths, mode):
         return 0
     sys.excepthook = report_unexpected_error
     icon = RESOURCES / "icon.png"
@@ -514,4 +554,6 @@ def main() -> int:
             lambda state: window.show_window() if state == Qt.ApplicationState.ApplicationActive
             and window.isHidden() and not window.popup.isVisible() else None)
     window.show()
+    if mode:
+        QTimer.singleShot(0, lambda: window.popup.start(mode))
     return app.exec()
