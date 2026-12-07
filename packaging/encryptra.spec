@@ -5,14 +5,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
-NAME = "NGO Privacy Helper"
-VERSION = re.search(r'"(.+)"', (ROOT / "privacy_helper" / "__init__.py").read_text()).group(1)
-BUNDLE_ID = "org.startbench.ngoprivacyhelper"
+NAME = "Encryptra"
+VERSION = re.search(r'"(.+)"', (ROOT / "encryptra" / "__init__.py").read_text()).group(1)
+BUNDLE_ID = "org.startbench.encryptra"
 
 a = Analysis(
     [str(ROOT / "run.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "privacy_helper" / "resources"), "privacy_helper/resources")],
+    datas=[(str(ROOT / "encryptra" / "resources"), "encryptra/resources")],
     # Qt modules the app never uses; keeps the download smaller. (QtNetwork is used: single running copy.)
     excludes=["tkinter", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtSql",
               "PySide6.QtTest", "PySide6.QtOpenGL", "PySide6.QtDBus", "PySide6.QtConcurrent"],
@@ -67,15 +67,15 @@ if sys.platform == "darwin":
             "NSRequiresAquaSystemAppearance": False,  # follow light/dark mode
             "LSApplicationCategoryType": "public.app-category.productivity",
             "NSHumanReadableCopyright": "Free for non-profit organisations. Startbench Innovation Hub.",
-            # Double-clicking a .nph file opens it in the app.
+            # Double-clicking a .encryptra file opens it in the app.
             "UTExportedTypeDeclarations": [{
                 "UTTypeIdentifier": f"{BUNDLE_ID}.encrypted",
-                "UTTypeDescription": "NGO Privacy Helper encrypted file",
+                "UTTypeDescription": "Encryptra encrypted file",
                 "UTTypeConformsTo": ["public.data"],
-                "UTTypeTagSpecification": {"public.filename-extension": ["nph"]},
+                "UTTypeTagSpecification": {"public.filename-extension": ["encryptra"]},
             }],
             "CFBundleDocumentTypes": [{
-                "CFBundleTypeName": "NGO Privacy Helper encrypted file",
+                "CFBundleTypeName": "Encryptra encrypted file",
                 "CFBundleTypeRole": "Editor",
                 "LSHandlerRank": "Owner",
                 "LSItemContentTypes": [f"{BUNDLE_ID}.encrypted"],

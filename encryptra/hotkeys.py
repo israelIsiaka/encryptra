@@ -149,7 +149,7 @@ class _Windows(QAbstractNativeEventFilter):
 
 class _Mac:
     CMD, SHIFT, OPTION, CONTROL = 0x100, 0x200, 0x800, 0x1000
-    SIGNATURE = int.from_bytes(b"NPHk", "big")
+    SIGNATURE = int.from_bytes(b"ECRk", "big")
     KEYBOARD_CLASS, HOTKEY_PRESSED = int.from_bytes(b"keyb", "big"), 5
     DIRECT_OBJECT, TYPE_HOTKEY_ID = int.from_bytes(b"----", "big"), int.from_bytes(b"hkid", "big")
     EXCLUSIVE = 1

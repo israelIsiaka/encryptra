@@ -14,7 +14,7 @@ from PySide6.QtGui import QGuiApplication, QImage, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 HERE = Path(__file__).parent
-RES = HERE.parent / "privacy_helper" / "resources"
+RES = HERE.parent / "encryptra" / "resources"
 
 
 def render(svg: QSvgRenderer, size: int) -> QImage:

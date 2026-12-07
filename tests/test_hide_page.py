@@ -6,9 +6,9 @@ from pathlib import Path  # noqa: E402
 
 from PySide6.QtWidgets import QApplication, QDialog, QFileDialog  # noqa: E402
 
-from privacy_helper.core import documents  # noqa: E402
-from privacy_helper.core.vault import Vault  # noqa: E402
-from privacy_helper.ui import hide_page  # noqa: E402
+from encryptra.core import documents  # noqa: E402
+from encryptra.core.vault import Vault  # noqa: E402
+from encryptra.ui import hide_page  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
 
@@ -70,8 +70,8 @@ def test_ai_reply_files_are_restored_and_saved_as_the_same_type(tmp_path: Path, 
     from docx import Document
     from openpyxl import Workbook, load_workbook
 
-    from privacy_helper.core.vault import KIND_MASK
-    from privacy_helper.ui import restore_page
+    from encryptra.core.vault import KIND_MASK
+    from encryptra.ui import restore_page
     vault = Vault(tmp_path / "keys.vault")
     vault.create("long enough password")
     vault.add(KIND_MASK, "register", mapping={"PERSON_1": "Hadiza Ibrahim", "PLACE_1": "Block C, Gusau"})
@@ -128,7 +128,7 @@ def test_several_sheets_ask_which_one(tmp_path: Path, monkeypatch):
 
 def test_pdf_round_trip_stays_pdf(tmp_path: Path, monkeypatch):
     """A PDF comes in, a safe PDF goes to the AI, and the AI's PDF comes back with the real details."""
-    from privacy_helper.ui import restore_page
+    from encryptra.ui import restore_page
     original = tmp_path / "letter.pdf"
     documents.save_text_pdf(original, "Dear Mrs Hadiza Ibrahim,\nWe called 0803 555 1234 about the shelter.")
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda parent, title, start, filt: (start, "")))
@@ -153,7 +153,7 @@ def test_pdf_round_trip_stays_pdf(tmp_path: Path, monkeypatch):
 def test_new_password_can_be_shown_and_warns_it_cannot_be_reset(tmp_path: Path):
     from PySide6.QtWidgets import QLineEdit
 
-    from privacy_helper.ui.lock_screen import LockScreen
+    from encryptra.ui.lock_screen import LockScreen
     screen = LockScreen(Vault(tmp_path / "keys.vault"))
     assert not screen.warning.isHidden() and "cannot be reset" in screen.warning.text()
     screen.show_action.setChecked(True)

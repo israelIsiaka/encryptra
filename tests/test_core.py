@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from privacy_helper.core import documents, filecrypt, masking, pdflock
-from privacy_helper.core.vault import KIND_FILE, Vault, VaultError, WrongPassword
+from encryptra.core import documents, filecrypt, masking, pdflock
+from encryptra.core.vault import KIND_FILE, Vault, VaultError, WrongPassword
 
 NOTE = ("Hadiza Ibrahim (0803 555 1234, hadiza@example.org) at Zamfara Shelter needs water. "
         "Hadiza said Mallam Musa Garba visited. NIN 12345678901, born 12/03/1990. "
@@ -95,7 +95,7 @@ def test_key_text_round_trip():
     key = filecrypt.new_key()
     assert filecrypt.parse_key(filecrypt.export_key("ef" * 16, key)) == ("ef" * 16, key)
     with pytest.raises(ValueError):
-        filecrypt.parse_key("NPHKEY1:abc:def")
+        filecrypt.parse_key("ENCRYPTRA1:abc:def")
 
 
 def test_pdf_lock_unlock(tmp_path: Path):
@@ -145,7 +145,7 @@ def test_password_change_leaves_no_copy_openable_with_old_password(tmp_path: Pat
 def test_expired_keys_are_destroyed_everywhere(tmp_path: Path):
     from datetime import date, timedelta
 
-    from privacy_helper.core.vault import KIND_MASK
+    from encryptra.core.vault import KIND_MASK
     v = Vault(tmp_path / "keys.vault")
     v.create("long enough password")
     v.settings.mask_days = 30
@@ -307,3 +307,29 @@ def test_pdf_text_is_read_and_scans_and_passwords_are_refused(tmp_path: Path):
     _pdf(tmp_path / "locked.pdf", "Dear Hadiza Ibrahim", password="secret")
     with pytest.raises(documents.FileReadError, match="password"):
         documents.load_any_text(tmp_path / "locked.pdf")
+
+
+@pytest.mark.parametrize("text, name", [
+    ("Herr Müller kam gestern.", "Müller"),
+    ("Mme Dupont a appelé.", "Dupont"),
+    ("La Señora María José García llamó.", "María José García"),
+    ("Dr. Jan van der Berg signed it.", "Jan van der Berg"),
+    ("Je m'appelle Élodie Martin.", "Élodie Martin"),
+    ("Mr O'Brien and Mr McDonald came.", "O'Brien"),
+])
+def test_european_names_after_a_title_are_ticked(text, name):
+    found = {d.text: (d.kind, d.enabled) for d in masking.Detector().find(text)}
+    assert found.get(name) == ("PERSON", True), found
+
+
+def test_european_names_are_suggested():
+    found = {d.text: (d.enabled, d.label) for d in masking.Detector().find(
+        "We met Seán Ó Briain and Zofia Łukasiewicz. Łukasz said he would come back.")}
+    assert found["Seán Ó Briain"] == (False, "Possible name")
+    assert found["Zofia Łukasiewicz"] == (False, "Possible name")
+    assert found["Łukasz"] == (False, "Common first name")   # a first name on its own
+
+
+def test_titles_that_are_also_words_do_not_tick_names():
+    found = {d.text: d.enabled for d in masking.Detector().find("The Pan African Congress met Lady Health Workers.")}
+    assert not any(found.values()), found

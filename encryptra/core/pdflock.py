@@ -1,5 +1,5 @@
 """Lock a PDF with a password (AES-256) so it opens in any PDF reader:
-Adobe Reader, Preview, Edge, Chrome. Unlike .nph files, the receiver does
+Adobe Reader, Preview, Edge, Chrome. Unlike .encryptra files, the receiver does
 not need this app, only the password.
 """
 

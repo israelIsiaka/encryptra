@@ -48,7 +48,7 @@ class ProtectPage(QWidget):
                                   "Each file gets its own key, kept in Keys under the file's name."))
 
         self.zone = DropZone("Drop files here",
-                             "Files are copied, never changed. Encrypted files end in .nph.")
+                             "Files are copied, never changed. Encrypted files end in .encryptra.")
         choose = QPushButton("Choose Files…")
         choose.clicked.connect(self.choose)
         self.zone.button_row.addWidget(choose)
@@ -136,7 +136,7 @@ class ProtectPage(QWidget):
         out_dir = self._out_dir(path)
         if path.suffix.lower() == filecrypt.SUFFIX:
             if not _readable(path):
-                raise _Skip("Not a file encrypted by NGO Privacy Helper.")
+                raise _Skip("Not a file encrypted by Encryptra.")
             key_id = filecrypt.read_key_id(path)
             entry = self.vault.get(key_id)
             key = base64.b64decode(entry.secret) if entry else self._ask_for_key(row, path, key_id)
@@ -175,7 +175,7 @@ class ProtectPage(QWidget):
         text, ok = QInputDialog.getText(
             self, "Key Needed",
             f"No key for {path.name} is saved on this computer.\n"
-            "Paste the key you were given. It starts with NPHKEY1.", QLineEdit.EchoMode.Normal)
+            "Paste the key you were given. It starts with ENCRYPTRA1.", QLineEdit.EchoMode.Normal)
         if not ok or not text.strip():
             raise _Skip("Skipped: no key.")
         try:

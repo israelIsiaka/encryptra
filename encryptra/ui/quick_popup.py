@@ -55,13 +55,14 @@ class QuickPopup(QWidget):
         locked = QWidget()
         ll = QVBoxLayout(locked)
         ll.setContentsMargins(0, 0, 0, 0)
-        ll.addWidget(hint("The app is locked. Enter your master password to continue."))
+        self.lock_hint = hint("")
+        ll.addWidget(self.lock_hint)
         self.password = QLineEdit()
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.password.setAccessibleName("Master password")
         self.password.returnPressed.connect(self.unlock)
         self.lock_error = error_label()
-        unlock = primary(QPushButton("Unlock"))
+        self.unlock_button = unlock = primary(QPushButton("Unlock"))
         unlock.clicked.connect(self.unlock)
         ll.addWidget(self.password)
         ll.addWidget(self.lock_error)
@@ -117,6 +118,11 @@ class QuickPopup(QWidget):
         if self.vault.unlocked:
             self._show_work()
         else:
+            set_up = self.vault.exists()   # no master password yet: nothing to unlock, so say where to go
+            self.lock_hint.setText("The app is locked. Enter your master password to continue." if set_up
+                                   else "Encryptra is not set up yet. Open it and create a master password first.")
+            self.password.setVisible(set_up)
+            self.unlock_button.setVisible(set_up)
             self.password.clear()
             self.lock_error.clear()
             self.work_box.hide()
@@ -138,7 +144,7 @@ class QuickPopup(QWidget):
 
     def unlock(self) -> None:
         if not self.vault.exists():
-            self.lock_error.setText("Open NGO Privacy Helper to set it up first.")
+            self.lock_error.setText("Open Encryptra to set it up first.")
             return
         try:
             self.vault.unlock(self.password.text())

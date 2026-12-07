@@ -2,8 +2,9 @@
 
     python packaging/build.py
 
-macOS   -> dist/NGO-Privacy-Helper-<version>-macOS-<arch>.dmg
-Windows -> dist/NGO-Privacy-Helper-<version>-Windows-Setup.exe  (needs Inno Setup 6)
+macOS   -> dist/Encryptra-<version>-macOS-<arch>.dmg
+Windows -> dist/Encryptra-<version>-Windows-Setup.exe  (needs Inno Setup 6)
+Linux   -> dist/Encryptra-<version>-Linux-x86_64.tar.gz  (unpack, run ./install.sh)
 """
 
 import os
@@ -16,8 +17,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "NGO Privacy Helper"
-VERSION = re.search(r'"(.+)"', (ROOT / "privacy_helper" / "__init__.py").read_text()).group(1)
+NAME = "Encryptra"
+VERSION = re.search(r'"(.+)"', (ROOT / "encryptra" / "__init__.py").read_text()).group(1)
 DIST = ROOT / "dist"
 
 
@@ -28,12 +29,12 @@ def run(*cmd) -> None:
 
 def pyinstaller() -> None:
     run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-        "--distpath", DIST, "--workpath", ROOT / "build", ROOT / "packaging" / "ngo_privacy_helper.spec")
+        "--distpath", DIST, "--workpath", ROOT / "build", ROOT / "packaging" / "encryptra.spec")
 
 
 def mac_dmg() -> Path:
     arch = "AppleSilicon" if platform.machine() == "arm64" else "Intel"
-    dmg = DIST / f"NGO-Privacy-Helper-{VERSION}-macOS-{arch}.dmg"
+    dmg = DIST / f"Encryptra-{VERSION}-macOS-{arch}.dmg"
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp) / NAME
         stage.mkdir()
@@ -51,7 +52,18 @@ def windows_installer() -> Path:
         sys.exit("Inno Setup 6 is needed: https://jrsoftware.org/isdl.php")
     run(iscc, f"/DAppVersion={VERSION}", f"/DSourceDir={DIST / NAME}", f"/DOutputDir={DIST}",
         ROOT / "packaging" / "windows" / "installer.iss")
-    return DIST / f"NGO-Privacy-Helper-{VERSION}-Windows-Setup.exe"
+    return DIST / f"Encryptra-{VERSION}-Windows-Setup.exe"
+
+
+def linux_tarball() -> Path:
+    """The app folder plus install.sh, which installs for this user only (no sudo)."""
+    stage_name = f"Encryptra-{VERSION}-Linux-x86_64"
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp) / stage_name
+        shutil.copytree(DIST / NAME, stage / NAME, symlinks=True)
+        shutil.copy2(ROOT / "packaging" / "linux" / "install.sh", stage / "install.sh")
+        out = shutil.make_archive(str(DIST / stage_name), "gztar", tmp, stage_name)   # keeps file modes
+    return Path(out)
 
 
 def main() -> None:
@@ -61,7 +73,7 @@ def main() -> None:
     elif sys.platform == "win32":
         out = windows_installer()
     else:
-        out = DIST / NAME
+        out = linux_tarball()
     print(f"\nBuilt {out}")
 
 
