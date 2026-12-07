@@ -394,7 +394,7 @@
     </div>
     <div class="card reveal">
       <div role="tabpanel" id="p-win" aria-labelledby="t-win">
-        <div class="btns"><a class="pill neon" href="https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest/download/Encryptra-Windows-Setup.exe">Download for Windows</a></div>
+        <div class="btns"><a class="pill neon" href="https://github.com/israelIsiaka/encryptra/releases/latest/download/Encryptra-Windows-Setup.exe">Download for Windows</a></div>
         <ol>
           <li>Open the downloaded <code>Setup.exe</code> (Windows 10 or 11).</li>
           <li>If you see <em>Windows protected your PC</em>, click <b>More info</b>, then <b>Run anyway</b>.</li>
@@ -403,8 +403,8 @@
       </div>
       <div role="tabpanel" id="p-mac" aria-labelledby="t-mac" hidden>
         <div class="btns">
-          <a class="pill neon" href="https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest/download/Encryptra-macOS-AppleSilicon.dmg">Mac with Apple chip</a>
-          <a class="pill ghost" href="https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest/download/Encryptra-macOS-Intel.dmg">Mac with Intel</a>
+          <a class="pill neon" href="https://github.com/israelIsiaka/encryptra/releases/latest/download/Encryptra-macOS-AppleSilicon.dmg">Mac with Apple chip</a>
+          <a class="pill ghost" href="https://github.com/israelIsiaka/encryptra/releases/latest/download/Encryptra-macOS-Intel.dmg">Mac with Intel</a>
         </div>
         <ol>
           <li>Not sure which Mac? Check <b>Apple menu › About This Mac</b>.</li>
@@ -413,7 +413,7 @@
         </ol>
       </div>
       <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden>
-        <div class="btns"><a class="pill neon" href="https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest/download/Encryptra-Linux-x86_64.tar.gz">Download for Linux</a></div>
+        <div class="btns"><a class="pill neon" href="https://github.com/israelIsiaka/encryptra/releases/latest/download/Encryptra-Linux-x86_64.tar.gz">Download for Linux</a></div>
         <ol>
           <li>Unpack the download (Ubuntu 22.04, Debian 12, Fedora 36 or later).</li>
           <li>In that folder, run <code>./install.sh</code>.</li>
@@ -429,7 +429,7 @@
 <footer>
   <div class="wrap">
     <span>Encryptra. Free for Windows, Mac and Linux.</span>
-    <a href="https://github.com/israelIsiaka/ngo-privacy-helper">Source code on GitHub</a>
+    <a href="https://github.com/israelIsiaka/encryptra">Source code on GitHub</a>
   </div>
 </footer>
 
@@ -549,7 +549,7 @@ const LABEL = { win: 'Download for Windows', mac: 'Download for Mac', linux: 'Do
 if (os) $('#primary').textContent = LABEL[os];
 
 // ---- download counter, from GitHub Releases (every installer's downloads, all versions)
-fetch('https://api.github.com/repos/israelIsiaka/ngo-privacy-helper/releases?per_page=100')
+fetch('https://api.github.com/repos/israelIsiaka/encryptra/releases?per_page=100')
   .then(r => r.ok ? r.json() : Promise.reject(r.status))
   .then(releases => {
     const installers = releases.flatMap(r => r.assets).filter(a => /\.(exe|dmg|tar\.gz)$/i.test(a.name));

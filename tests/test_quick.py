@@ -10,12 +10,12 @@ from PySide6.QtCore import QCoreApplication, QSettings  # noqa: E402
 from PySide6.QtGui import QGuiApplication, QKeySequence  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from privacy_helper import hotkeys  # noqa: E402
-from privacy_helper.core.vault import KIND_MASK, Vault  # noqa: E402
-from privacy_helper.ui.quick_popup import HIDE, RESTORE, QuickPopup, best_entry  # noqa: E402
+from encryptra import hotkeys  # noqa: E402
+from encryptra.core.vault import KIND_MASK, Vault  # noqa: E402
+from encryptra.ui.quick_popup import HIDE, RESTORE, QuickPopup, best_entry  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
-QCoreApplication.setOrganizationName("ngo-privacy-helper-tests")   # keep test choices out of real preferences
+QCoreApplication.setOrganizationName("encryptra-tests")   # keep test choices out of real preferences
 
 NOTE = "Mrs Hadiza Ibrahim (0803 555 1234) needs clean water."
 
@@ -173,7 +173,7 @@ def test_pressing_the_shortcut_on_windows_calls_back():
 
 def test_linux_shortcut_flags(tmp_path: Path):
     """System shortcuts on Linux run `encryptra --hide` or `--restore`; files still open as before."""
-    from privacy_helper.app import parse_args
+    from encryptra.app import parse_args
     doc = tmp_path / "note.txt"
     doc.write_text("x")
     assert parse_args(["--hide"]) == ([], HIDE)
@@ -184,7 +184,7 @@ def test_linux_shortcut_flags(tmp_path: Path):
 
 def test_linux_socket_is_in_the_users_own_folder(monkeypatch):
     # In shared /tmp another user could take the name first and receive the files this app hands over.
-    from privacy_helper import app as app_module
+    from encryptra import app as app_module
     monkeypatch.setattr(sys, "platform", "linux")
     name = app_module.server_name()
     assert name.endswith("encryptra.sock") and name != app_module.SERVER_NAME

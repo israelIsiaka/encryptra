@@ -12,16 +12,16 @@ from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from privacy_helper.app import MainWindow  # noqa: E402
-from privacy_helper.core.vault import Vault  # noqa: E402
-from privacy_helper.ui.common import STYLE  # noqa: E402
-from privacy_helper.ui.quick_popup import HIDE  # noqa: E402
-from privacy_helper.ui.settings_dialog import ShortcutsDialog  # noqa: E402
-from privacy_helper.ui.tour import Tour  # noqa: E402
+from encryptra.app import MainWindow  # noqa: E402
+from encryptra.core.vault import Vault  # noqa: E402
+from encryptra.ui.common import STYLE  # noqa: E402
+from encryptra.ui.quick_popup import HIDE  # noqa: E402
+from encryptra.ui.settings_dialog import ShortcutsDialog  # noqa: E402
+from encryptra.ui.tour import Tour  # noqa: E402
 
 out = Path(sys.argv[1])
 out.mkdir(parents=True, exist_ok=True)
-QCoreApplication.setOrganizationName("ngo-privacy-helper-screenshots")   # never the real preferences
+QCoreApplication.setOrganizationName("encryptra-screenshots")   # never the real preferences
 app = QApplication(sys.argv)
 QSettings().setValue("shortcuts/offered", True)   # the offer and tour are pictured below rather than opened as modals
 QSettings().setValue("tour/off", True)

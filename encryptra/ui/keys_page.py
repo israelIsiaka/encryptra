@@ -26,7 +26,7 @@ from ..core.vault import KIND_FILE, KIND_MASK, KIND_PDF, Vault, days_from_today,
 from .common import FILE_MANAGER, SECRET_CLEAR_SECONDS, copy_secret, hint, page_header, reveal
 
 TYPE_LABEL = {KIND_FILE: "Encrypted file", KIND_PDF: "Locked PDF", KIND_MASK: "Hidden details"}
-KEY_FILTER = "Encryptra key (*.nphkey);;All files (*)"
+KEY_FILTER = "Encryptra key (*.encryptrakey);;All files (*)"
 
 
 class KeysPage(QWidget):
@@ -161,7 +161,8 @@ class KeysPage(QWidget):
         e = self._entry()
         if not e:
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Export Key", str(Path.home() / f"{e.label}.nphkey"), KEY_FILTER)
+        suggested = str(Path.home() / f"{e.label}.encryptrakey")
+        path, _ = QFileDialog.getSaveFileName(self, "Export Key", suggested, KEY_FILTER)
         if not path:
             return
         try:
@@ -176,7 +177,7 @@ class KeysPage(QWidget):
         box = QMessageBox(self)
         box.setWindowTitle("Import Key")
         box.setText("Import a key you were given?")
-        box.setInformativeText("Choose a .nphkey file, or paste a key that starts with NPHKEY1.")
+        box.setInformativeText("Choose a .encryptrakey file, or paste a key that starts with ENCRYPTRA1.")
         from_file = box.addButton("Choose File…", QMessageBox.ButtonRole.AcceptRole)
         paste = box.addButton("Paste Key…", QMessageBox.ButtonRole.AcceptRole)
         box.addButton(QMessageBox.StandardButton.Cancel)

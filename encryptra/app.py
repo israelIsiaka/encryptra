@@ -435,7 +435,7 @@ class ActivityWatcher(QObject):
 
 # ---- one running copy per user ------------------------------------------------------
 # Two copies would each keep their own list of keys and overwrite each other's saves.
-SERVER_NAME = "ngo-privacy-helper-" + hashlib.sha256(getpass.getuser().encode()).hexdigest()[:16]
+SERVER_NAME = "encryptra-" + hashlib.sha256(getpass.getuser().encode()).hexdigest()[:16]
 
 
 def server_name() -> str:

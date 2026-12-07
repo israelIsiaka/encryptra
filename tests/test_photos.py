@@ -5,7 +5,7 @@ import pytest
 from PySide6.QtCore import QRect
 from PySide6.QtGui import QColor, QImage
 
-from privacy_helper.core import photos
+from encryptra.core import photos
 
 
 def _photo_with_gps(path: Path) -> None:

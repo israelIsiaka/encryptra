@@ -1,8 +1,8 @@
 """Encrypt any file with its own key (AES-256-GCM), in chunks so large files work.
 
-File layout (.nph), identical on Windows and macOS:
+File layout (.encryptra), identical on Windows and macOS:
 
-    magic   b"NPH1"         4 bytes
+    magic   b"ECR1"         4 bytes
     key id  16 bytes        which vault entry holds the key
     prefix  8 random bytes  nonce = prefix + 4-byte record number
     records [4-byte big-endian length][ciphertext + 16-byte tag] ...
@@ -23,8 +23,8 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-MAGIC = b"NPH1"
-SUFFIX = ".nph"
+MAGIC = b"ECR1"
+SUFFIX = ".encryptra"
 CHUNK = 1024 * 1024
 HEADER_LEN = 4 + 16 + 8
 
@@ -149,13 +149,13 @@ def _safe_name(name: str) -> str:
 
 def export_key(key_id: str, key: bytes) -> str:
     """A single line staff can send to a colleague by a separate channel."""
-    return f"NPHKEY1:{key_id}:{key.hex()}"
+    return f"ENCRYPTRA1:{key_id}:{key.hex()}"
 
 
 def parse_key(text: str) -> tuple[str, bytes]:
     parts = text.strip().split(":")
-    if len(parts) != 3 or parts[0] != "NPHKEY1":
-        raise ValueError("This is not an Encryptra key. It should start with NPHKEY1.")
+    if len(parts) != 3 or parts[0] != "ENCRYPTRA1":
+        raise ValueError("This is not an Encryptra key. It should start with ENCRYPTRA1.")
     key_id, key = parts[1], bytes.fromhex(parts[2])
     if len(bytes.fromhex(key_id)) != 16 or len(key) != 32:
         raise ValueError("This key is incomplete. Copy the whole line and try again.")

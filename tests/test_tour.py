@@ -5,10 +5,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QCoreApplication, QSettings  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from privacy_helper.ui import tour  # noqa: E402
+from encryptra.ui import tour  # noqa: E402
 
 app = QApplication.instance() or QApplication([])
-QCoreApplication.setOrganizationName("ngo-privacy-helper-tests")
+QCoreApplication.setOrganizationName("encryptra-tests")
 
 
 def test_tour_shows_on_the_first_four_openings_only():

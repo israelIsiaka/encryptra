@@ -42,11 +42,11 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-; Double-clicking a .nph file opens it in the app. Per-user keys, removed on uninstall.
-Root: HKA; Subkey: "Software\Classes\.nph"; ValueType: string; ValueName: ""; ValueData: "NGOPrivacyHelper.EncryptedFile"; Flags: uninsdeletevalue
-Root: HKA; Subkey: "Software\Classes\NGOPrivacyHelper.EncryptedFile"; ValueType: string; ValueName: ""; ValueData: "Encryptra encrypted file"; Flags: uninsdeletekey
-Root: HKA; Subkey: "Software\Classes\NGOPrivacyHelper.EncryptedFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
-Root: HKA; Subkey: "Software\Classes\NGOPrivacyHelper.EncryptedFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
+; Double-clicking a .encryptra file opens it in the app. Per-user keys, removed on uninstall.
+Root: HKA; Subkey: "Software\Classes\.encryptra"; ValueType: string; ValueName: ""; ValueData: "Encryptra.EncryptedFile"; Flags: uninsdeletevalue
+Root: HKA; Subkey: "Software\Classes\Encryptra.EncryptedFile"; ValueType: string; ValueName: ""; ValueData: "Encryptra encrypted file"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\Encryptra.EncryptedFile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"
+Root: HKA; Subkey: "Software\Classes\Encryptra.EncryptedFile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" ""%1"""
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

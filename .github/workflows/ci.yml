@@ -39,7 +39,7 @@ jobs:
           # Windows' offscreen mode has no fonts, so PDFs would come out with no text; test what staff get.
           QT_QPA_PLATFORM: ${{ runner.os == 'Windows' && 'windows' || 'offscreen' }}
       - name: App imports cleanly
-        run: python -c "import privacy_helper.app"
+        run: python -c "import encryptra.app"
         env:
           QT_QPA_PLATFORM: offscreen
       # Development happens on a Mac, so keep a picture of every page as Windows draws it.

@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "Encryptra"
-VERSION = re.search(r'"(.+)"', (ROOT / "privacy_helper" / "__init__.py").read_text()).group(1)
+VERSION = re.search(r'"(.+)"', (ROOT / "encryptra" / "__init__.py").read_text()).group(1)
 DIST = ROOT / "dist"
 
 
@@ -29,7 +29,7 @@ def run(*cmd) -> None:
 
 def pyinstaller() -> None:
     run(sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-        "--distpath", DIST, "--workpath", ROOT / "build", ROOT / "packaging" / "ngo_privacy_helper.spec")
+        "--distpath", DIST, "--workpath", ROOT / "build", ROOT / "packaging" / "encryptra.spec")
 
 
 def mac_dmg() -> Path:

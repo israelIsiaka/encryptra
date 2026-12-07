@@ -1,7 +1,7 @@
 import pytest
 
-from privacy_helper.core import masking
-from privacy_helper.core.pii import PATTERN_KINDS
+from encryptra.core import masking
+from encryptra.core.pii import PATTERN_KINDS
 
 
 def kinds(text):

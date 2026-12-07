@@ -20,13 +20,13 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-FORMAT = "ngo-privacy-helper-vault"
+FORMAT = "encryptra-vault"
 VERSION = 1
 # scrypt at OWASP's recommended cost: ~128 MB and well under a second on a modest laptop.
 SCRYPT = {"n": 2**17, "r": 8, "p": 1}
 MIN_PASSWORD = 10
 
-KIND_FILE = "file"      # file encrypted by this app (.nph)
+KIND_FILE = "file"      # file encrypted by this app (.encryptra)
 KIND_PDF = "pdf"        # PDF locked with a password
 KIND_MASK = "mask"      # tokens from a hidden-details session
 

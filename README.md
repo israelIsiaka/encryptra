@@ -12,7 +12,7 @@ Everything happens on the staff member's computer. There is no server, no accoun
 |---|---|
 | **Hide Details** | Paste a case note, or open a Word, Excel, CSV or text file. Personal details and protected topics (see the list below) are found and listed for review. Untick anything that is safe, select anything missed, then copy the safe version, or save it as a Word, Excel, CSV or text file (the same type as the original) to upload to any AI tool. |
 | **Restore Details** | Paste the AI's reply. Codes such as `[PERSON_1]` are replaced with the real details again. Works days later, because the codes are kept in the key vault. |
-| **Protect Files** | Drop any file to encrypt it (`.nph`), or lock a PDF with a password that opens in any PDF reader. Drop a protected file to open it again. Every file gets its own key. |
+| **Protect Files** | Drop any file to encrypt it (`.encryptra`), or lock a PDF with a password that opens in any PDF reader. Drop a protected file to open it again. Every file gets its own key. |
 | **Safe Photos** | Open a photo to remove the hidden details phones record, such as the GPS location, camera and date. Drag across faces, name tags or signs to blur them, then save a safe copy. |
 | **Shortcuts in other apps** | Copy text in Word, email or a browser and press the Hide shortcut. A small window shows the copied text. **Hide Details** replaces what was found with codes, leaving possible names unticked for staff to check, and **Copy Safe Version** copies the result. Copy the AI's reply and press the Restore shortcut to fill the real details back in. Each person picks their own keys after creating their master password, or later in **Settings › Shortcuts**. On Linux, add two system keyboard shortcuts that run `encryptra --hide` and `encryptra --restore`. **Settings › Shortcuts** shows the exact commands. |
 | **Keys** | Every key, PDF password and hidden-details record, listed by file name and searchable. Copy, export, import, or show the protected file in Finder or File Explorer. Set a delete date so a key is destroyed when it is no longer needed. |
@@ -71,7 +71,7 @@ Hiding the name is not always enough. The app also warns about:
 
 ### What cannot be found automatically
 
-Voice recordings, handwriting, faces in photos (staff mark them by hand in Safe Photos), and identifying descriptions worded in ways the app's list does not cover cannot be recognised automatically. This is why **a person always reviews** the highlighted text before anything is copied. The full catalogue is in [`privacy_helper/core/pii.py`](privacy_helper/core/pii.py).
+Voice recordings, handwriting, faces in photos (staff mark them by hand in Safe Photos), and identifying descriptions worded in ways the app's list does not cover cannot be recognised automatically. This is why **a person always reviews** the highlighted text before anything is copied. The full catalogue is in [`encryptra/core/pii.py`](encryptra/core/pii.py).
 
 ### How details are found
 
@@ -90,11 +90,11 @@ Settings hold an organisation-wide "always hide" list and a "never hide" list.
 - **Auto-lock.** The vault locks after a period of no activity (10 minutes by default). Open text and the key list are cleared from the screen. Locking waits for any file being encrypted to finish.
 - **Delete dates.** In **Settings › Security**, hidden-details records and file keys can be destroyed automatically after a number of days (off by default). Once a hidden-details record is gone, the AI's replies can no longer be filled in, so the people in them stay hidden for good. Once a file key is gone, that file can never be opened. Expired keys are destroyed when the vault is next unlocked, from the vault and from its kept previous copy. Backups made earlier still hold them.
 - **Safe photos.** A photo is redrawn into a brand-new image, so EXIF, GPS, XMP and PNG text are not carried over. The phone's rotation is applied first. Blurred areas become about 6 × 6 blocks. The original is never changed.
-- **Encrypted files (`.nph`).** Each file has its own random 256-bit key. Contents are encrypted with AES-256-GCM in 1 MB chunks. Each chunk is authenticated together with the file header, its position and an end-of-file flag, so tampering, reordering or truncation is detected. The format is byte-identical on Windows and macOS.
+- **Encrypted files (`.encryptra`).** Each file has its own random 256-bit key. Contents are encrypted with AES-256-GCM in 1 MB chunks. Each chunk is authenticated together with the file header, its position and an end-of-file flag, so tampering, reordering or truncation is detected. The format is byte-identical on Windows and macOS.
 - **Locked PDFs.** Standard PDF AES-256 encryption with a random 20-character password and a separate random owner password.
 - **Keys are saved before files are written.** A protected file can never exist without its key. Originals are never changed or deleted.
 - **Safe Word copies.** These are written as new documents, not edited copies, so tracked changes, comments and author properties from the original cannot leak.
-- **Sharing.** To let a colleague open a file, send the file and, separately (by phone or SMS), its key (`NPHKEY1:…`) or PDF password.
+- **Sharing.** To let a colleague open a file, send the file and, separately (by phone or SMS), its key (`ENCRYPTRA1:…`) or PDF password.
 - **Clipboard.** Copied keys and passwords are removed from the clipboard after 60 seconds. On Windows they are also kept out of clipboard history and cloud clipboard sync.
 - **Shortcuts in other apps.** The app registers only the two shortcuts staff choose, using `RegisterHotKey` on Windows and `RegisterEventHotKey` on macOS. It installs no keyboard hook, never sees other keys, never reads other apps' windows, and needs no Accessibility or administrator permission. Text is read from the clipboard only when a shortcut is pressed. A shortcut must use two modifier keys, so it cannot take a common key such as Ctrl+L away from other apps. If the app is locked, the window asks for the master password first. Each quick hide is saved in the key vault like any other. The safe version replaces the real text on the clipboard. The restored text is removed after 60 seconds and, on Windows, kept out of clipboard history. While shortcuts are on, closing the window keeps the app running in the menu bar or notification area. Choose Quit there to close it.
 - **Untrusted files.** File names inside encrypted files are cleaned, so they cannot write outside the chosen folder. Damaged files are rejected before memory is used. Spreadsheets are parsed with `defusedxml`.
@@ -114,7 +114,7 @@ The app is built on Qt 6.8 LTS on purpose: later Qt versions require macOS 14.4 
 
 ## Installing
 
-Download the installer for your computer from the [latest release](https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest). The file names stay the same from one version to the next.
+Download the installer for your computer from the [latest release](https://github.com/israelIsiaka/encryptra/releases/latest). The file names stay the same from one version to the next.
 
 - **Windows.** Run `Encryptra-Windows-Setup.exe`. Administrator rights are not needed. Until the app is code-signed, Windows may show *Windows protected your PC*. Choose **More info › Run anyway**.
 - **macOS.** Open the `.dmg` and drag the app to Applications. Until the app is notarised by Apple, the first launch is blocked. Open **System Settings › Privacy & Security** and choose **Open Anyway**.
@@ -140,7 +140,7 @@ After editing `packaging/icon.svg`, run `python packaging/make_icons.py`.
 ## Project layout
 
 ```
-privacy_helper/
+encryptra/
   core/        PII catalogue, masking, key vault, file encryption, PDF lock, file reading (no UI code)
   ui/          one module per section, plus settings and the lock screen
   app.py       main window, menus, auto-lock, files opened from Finder or File Explorer, menu bar icon

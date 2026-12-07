@@ -48,7 +48,7 @@ class ProtectPage(QWidget):
                                   "Each file gets its own key, kept in Keys under the file's name."))
 
         self.zone = DropZone("Drop files here",
-                             "Files are copied, never changed. Encrypted files end in .nph.")
+                             "Files are copied, never changed. Encrypted files end in .encryptra.")
         choose = QPushButton("Choose Files…")
         choose.clicked.connect(self.choose)
         self.zone.button_row.addWidget(choose)
@@ -175,7 +175,7 @@ class ProtectPage(QWidget):
         text, ok = QInputDialog.getText(
             self, "Key Needed",
             f"No key for {path.name} is saved on this computer.\n"
-            "Paste the key you were given. It starts with NPHKEY1.", QLineEdit.EchoMode.Normal)
+            "Paste the key you were given. It starts with ENCRYPTRA1.", QLineEdit.EchoMode.Normal)
         if not ok or not text.strip():
             raise _Skip("Skipped: no key.")
         try:

@@ -27,7 +27,7 @@ rm -rf "$dest"
 mkdir -p "$dest" "$(dirname "$desktop")" "$(dirname "$icon")" "$(dirname "$bin")"
 cp -R "$here/Encryptra/." "$dest/"
 chmod -R go-w "$dest"
-cp "$(find "$dest" -path '*privacy_helper/resources/icon.png' | head -n 1)" "$icon"
+cp "$(find "$dest" -path '*encryptra/resources/icon.png' | head -n 1)" "$icon"
 ln -sf "$dest/Encryptra" "$bin"
 
 cat > "$desktop" <<EOF

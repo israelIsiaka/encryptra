@@ -15,9 +15,8 @@ from PySide6.QtWidgets import QFrame, QInputDialog, QLabel, QPushButton, QVBoxLa
 from ..core import documents
 
 APP_NAME = "Encryptra"
-TAGLINE = "Privacy Helper. Protect the people you serve."
-# Old name kept for storage: the key vault folder and preferences are found by it, so renaming them would lose keys.
-STORAGE_NAME = "NGO Privacy Helper"
+TAGLINE = "Protect the people you serve."
+STORAGE_NAME = "Encryptra"
 FILE_MANAGER = {"darwin": "Finder", "win32": "File Explorer"}.get(sys.platform, "File Manager")
 
 STYLE = """
@@ -211,7 +210,7 @@ class Job(QRunnable):
             self.signals.done.emit(self.work(report))
         except Exception as exc:   # shown to the user, never swallowed
             msg = str(exc) or exc.__class__.__name__
-            if not isinstance(exc, (OSError, ValueError)) and not exc.__class__.__module__.startswith("privacy_helper"):
+            if not isinstance(exc, (OSError, ValueError)) and not exc.__class__.__module__.startswith("encryptra"):
                 traceback.print_exc()
             self.signals.failed.emit(msg)
 
