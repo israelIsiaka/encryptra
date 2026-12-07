@@ -1,6 +1,6 @@
 # Encryptra
 
-**NGO Privacy Helper. Protect the people you serve.**
+**Protect the people you serve.**
 
 A free desktop app for Windows, macOS and Linux that lets NGO staff use AI tools without exposing the people they serve, and protect sensitive files with their own keys.
 
@@ -98,7 +98,7 @@ Settings hold an organisation-wide "always hide" list and a "never hide" list.
 - **Clipboard.** Copied keys and passwords are removed from the clipboard after 60 seconds. On Windows they are also kept out of clipboard history and cloud clipboard sync.
 - **Shortcuts in other apps.** The app registers only the two shortcuts staff choose, using `RegisterHotKey` on Windows and `RegisterEventHotKey` on macOS. It installs no keyboard hook, never sees other keys, never reads other apps' windows, and needs no Accessibility or administrator permission. Text is read from the clipboard only when a shortcut is pressed. A shortcut must use two modifier keys, so it cannot take a common key such as Ctrl+L away from other apps. If the app is locked, the window asks for the master password first. Each quick hide is saved in the key vault like any other. The safe version replaces the real text on the clipboard. The restored text is removed after 60 seconds and, on Windows, kept out of clipboard history. While shortcuts are on, closing the window keeps the app running in the menu bar or notification area. Choose Quit there to close it.
 - **Untrusted files.** File names inside encrypted files are cleaned, so they cannot write outside the chosen folder. Damaged files are rejected before memory is used. Spreadsheets are parsed with `defusedxml`.
-- **Checks on every change.** The tests (including tamper, wrong-key and false-alarm cases), the `ruff` linter with security rules, and `pip-audit` for known vulnerabilities in dependencies run on Windows and macOS for every push. Dependabot proposes dependency updates, and is held to Qt 6.8 for compatibility.
+- **Checks on every change.** The tests (including tamper, wrong-key and false-alarm cases), the `ruff` linter with security rules, and `pip-audit` for known vulnerabilities in dependencies run on Windows, macOS and Linux for every push. Dependabot proposes dependency updates, and is held to Qt 6.8 for compatibility.
 
 > If the master password is lost and there is no backup, protected files cannot be opened. Use **Settings › Security › Back Up Keys**.
 
@@ -114,11 +114,11 @@ The app is built on Qt 6.8 LTS on purpose: later Qt versions require macOS 14.4 
 
 ## Installing
 
-Download the installer for your computer from the releases page.
+Download the installer for your computer from the [latest release](https://github.com/israelIsiaka/ngo-privacy-helper/releases/latest). The file names stay the same from one version to the next.
 
-- **Windows.** Run `NGO-Privacy-Helper-…-Windows-Setup.exe`. Administrator rights are not needed. Until the app is code-signed, Windows may show *Windows protected your PC*. Choose **More info › Run anyway**.
+- **Windows.** Run `Encryptra-Windows-Setup.exe`. Administrator rights are not needed. Until the app is code-signed, Windows may show *Windows protected your PC*. Choose **More info › Run anyway**.
 - **macOS.** Open the `.dmg` and drag the app to Applications. Until the app is notarised by Apple, the first launch is blocked. Open **System Settings › Privacy & Security** and choose **Open Anyway**.
-- **Linux.** Unpack `Encryptra-…-Linux-x86_64.tar.gz` and run `./install.sh` in the unpacked folder. It installs for your user only (no `sudo`) and adds Encryptra to the applications menu. If it does not start on Ubuntu or Debian, install one missing system library: `sudo apt install libxcb-cursor0`. To remove the app, run `./install.sh --uninstall`. Your keys are kept.
+- **Linux.** Unpack `Encryptra-Linux-x86_64.tar.gz` and run `./install.sh` in the unpacked folder. It installs for your user only (no `sudo`) and adds Encryptra to the applications menu. If it does not start on Ubuntu or Debian, install one missing system library: `sudo apt install libxcb-cursor0`. To remove the app, run `./install.sh --uninstall`. Your keys are kept.
 
 ## Building from source
 
@@ -133,7 +133,7 @@ python -m venv .venv
 .venv/bin/python packaging/build.py                           # build the installer for this OS
 ```
 
-PyInstaller cannot cross-build. Build the Windows installer on Windows (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)) and the macOS disk image on a Mac. The **Build installers** GitHub Action does all three (Windows, Apple Silicon, Intel) on demand, or when a `v*` tag is pushed.
+PyInstaller cannot cross-build. Build the Windows installer on Windows (needs [Inno Setup 6](https://jrsoftware.org/isdl.php)), the macOS disk image on a Mac, and the Linux archive on Linux (Ubuntu 22.04, so it runs on newer systems too). The **Build installers** GitHub Action builds all four (Windows, Apple Silicon, Intel, Linux) on demand. When a `v*` tag is pushed, it also drafts a release with the installers and their SHA-256 checksums.
 
 After editing `packaging/icon.svg`, run `python packaging/make_icons.py`.
 
@@ -145,8 +145,9 @@ privacy_helper/
   ui/          one module per section, plus settings and the lock screen
   app.py       main window, menus, auto-lock, files opened from Finder or File Explorer, menu bar icon
   hotkeys.py   shortcuts that work in other apps (Windows and macOS system calls; on Linux, system shortcuts run `encryptra --hide`)
-packaging/     PyInstaller recipe, Windows installer script, icons, build script
-tests/         core tests (pytest)
+packaging/     PyInstaller recipe, Windows installer script, Linux install script, icons, build script
+tests/         tests (pytest)
+docs/          the website, served by GitHub Pages
 ```
 
 ## Known limits
