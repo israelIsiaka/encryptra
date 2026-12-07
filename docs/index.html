@@ -41,6 +41,8 @@
   header nav { margin-left:auto; display:flex; gap:22px; align-items:center; font-size:15px; }
   header nav a { color:var(--muted); text-decoration:none; }
   header nav a:hover { color:var(--text); }
+  header nav a:not(.pill) { padding:4px 0; border-bottom:2px solid transparent; transition:color .2s, border-color .2s; }
+  header nav a[aria-current="true"] { color:var(--text); border-color:var(--neon-ink); }
 
   /* buttons */
   .pill { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; font-weight:600; font-size:16px;
@@ -50,6 +52,9 @@
   .pill:hover { filter:brightness(.92); }
   .pill.neon { background:var(--neon); color:var(--neon-text); box-shadow:0 0 0 rgba(0,0,0,0); transition:box-shadow .25s; }
   .pill.neon:hover { filter:none; box-shadow:0 0 28px var(--neon-glow); }
+  .pill, .tab, .theme, .chapters button { transition:transform .12s, filter .2s, box-shadow .25s, background .2s; }
+  .pill:active, .tab:active, .theme:active, .chapters button:active { transform:scale(.96); filter:brightness(.85); }
+  .pill.neon:active { box-shadow:0 0 12px var(--neon-glow); }
   :focus-visible { outline:2px solid var(--neon); outline-offset:3px; }
   button, .pill { user-select:none; -webkit-user-select:none; }
   ::selection { background:var(--neon); color:var(--neon-text); }
@@ -84,8 +89,15 @@
   .try { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:10px; }
   .panel { background:var(--card); border-radius:var(--r); padding:22px; display:flex; flex-direction:column; min-height:300px; }
   .panel label, .panel .label { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:10px; }
-  textarea { flex:1; width:100%; min-height:190px; resize:vertical; background:transparent; color:var(--text); border:1px solid var(--line); border-radius:14px; padding:14px; font:inherit; line-height:1.55; }
-  #safe { flex:1; white-space:pre-wrap; border:1px solid var(--line); border-radius:14px; padding:14px; line-height:1.55; }
+  textarea { flex:1; width:100%; min-height:190px; resize:vertical; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:14px; font:inherit; line-height:1.55; cursor:text; transition:border-color .2s, box-shadow .2s; }
+  textarea:hover { border-color:var(--muted); }
+  textarea:focus { outline:none; border-color:var(--neon-ink); box-shadow:0 0 0 3px var(--neon-glow); }
+  .panel.input { border:1px solid var(--line); transition:border-color .2s; }
+  .panel.input:focus-within { border-color:var(--neon-ink); }
+  .panel.input:focus-within label { color:var(--neon-ink); }
+  /* the AI's view is read-only: no fill and a dashed edge, so it can't be mistaken for the box you type in */
+  .panel.output { background:transparent; border:1px dashed var(--dim); }
+  #safe { flex:1; white-space:pre-wrap; padding:14px 2px; line-height:1.55; }
   mark { background:#3b3b3b; color:#fff; border-radius:6px; padding:1px 5px; font-size:.92em; }
   mark.PERSON { background:#5a4630; } mark.PHONE { background:#2f4f40; } mark.EMAIL { background:#4a3352; }
   mark.ID { background:#523437; } mark.DATE { background:#3e4a2c; } mark.PLACE { background:#46402a; }
@@ -243,11 +255,11 @@
       <button class="tab" data-sample="2" aria-pressed="false">Example</button>
     </div>
     <div class="try reveal">
-      <div class="panel">
+      <div class="panel input">
         <label for="note">What you write</label>
         <textarea id="note" spellcheck="false"></textarea>
       </div>
-      <div class="panel" aria-live="polite">
+      <div class="panel output" aria-live="polite">
         <span class="label">What the AI sees</span>
         <div id="safe"></div>
         <ul class="keylist" id="keys" aria-label="Kept on your computer"></ul>
@@ -564,6 +576,18 @@ addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 1
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
                                     { rootMargin: '0px 0px -8% 0px' });
 $$('.reveal').forEach(el => io.observe(el));
+
+// ---- top nav underlines the section being read: the last one whose top has passed mid-screen
+const navLinks = $$('header nav a[href^="#"]:not(.pill)');
+const navSecs = navLinks.map(a => $(a.getAttribute('href')));
+function spy() {
+  let cur = -1;
+  navSecs.forEach((sec, i) => { if (sec.getBoundingClientRect().top <= innerHeight / 2) cur = i; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = navSecs.length - 1;   // last section never reaches mid-screen
+  navLinks.forEach((a, i) => i === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+}
+addEventListener('scroll', spy, { passive: true });
+spy();
 
 // ---- scroll-linked effects, run once per frame while scrolling
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
