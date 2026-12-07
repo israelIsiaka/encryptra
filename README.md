@@ -4,6 +4,8 @@
 
 A free desktop app for Windows, macOS and Linux that lets NGO staff use AI tools without exposing the people they serve, and protect sensitive files with their own keys.
 
+Website and downloads: **[getencryptra.com](https://getencryptra.com)**
+
 Everything happens on the staff member's computer. There is no server, no account and no internet connection involved.
 
 ## What it does
@@ -114,7 +116,7 @@ The app is built on Qt 6.8 LTS on purpose: later Qt versions require macOS 14.4 
 
 ## Installing
 
-Download the installer for your computer from the [latest release](https://github.com/israelIsiaka/encryptra/releases/latest). The file names stay the same from one version to the next.
+Download the installer for your computer from [getencryptra.com](https://getencryptra.com) or the [latest release](https://github.com/israelIsiaka/encryptra/releases/latest). The file names stay the same from one version to the next.
 
 - **Windows.** Run `Encryptra-Windows-Setup.exe`. Administrator rights are not needed. Until the app is code-signed, Windows may show *Windows protected your PC*. Choose **More info › Run anyway**.
 - **macOS.** Open the `.dmg` and drag the app to Applications. Until the app is notarised by Apple, the first launch is blocked. Open **System Settings › Privacy & Security** and choose **Open Anyway**.
@@ -147,7 +149,7 @@ encryptra/
   hotkeys.py   shortcuts that work in other apps (Windows and macOS system calls; on Linux, system shortcuts run `encryptra --hide`)
 packaging/     PyInstaller recipe, Windows installer script, Linux install script, icons, build script
 tests/         tests (pytest)
-docs/          the website, served by GitHub Pages
+docs/          the website (getencryptra.com), served by GitHub Pages
 ```
 
 ## Known limits
