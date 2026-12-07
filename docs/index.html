@@ -645,14 +645,14 @@ onScroll();
 
   function draw(now) {
     const t = now % LOOP, clock = now, light = document.documentElement.dataset.theme === 'light';
-    INK = light ? '#1c1c1a' : INK; CODE = light ? '#3f6600' : CODE;
+    INK = light ? '#1c1c1a' : '#f4f6f0'; CODE = light ? '#3f6600' : '#c6ff1a';
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = INK;
-    for (const [x, y, ph, s] of stars) { ctx.globalAlpha = .25 + .25 * Math.sin(clock * s + ph); ctx.fillRect(x * W, y * H, 1.1, 1.1); }
+    for (const [x, y, ph, s] of stars) { ctx.globalAlpha = .4 + .3 * Math.sin(clock * s + ph); ctx.fillRect(x * W, y * H, 1.3, 1.3); }
     for (const [i, u, off] of ground) {
       const b = BANDS[i], y = (ridge(b, u, clock) + off * b.s) * H;
-      ctx.globalAlpha = b.o * (.25 + .75 * Math.exp(-off * off * 1.5)) * fade(y);
-      ctx.fillRect(u * W, y, 1.1, 1.1);
+      ctx.globalAlpha = Math.min(1, b.o * 1.3) * (.3 + .7 * Math.exp(-off * off * 1.5)) * fade(y);
+      ctx.fillRect(u * W, y, 1.3, 1.3);
     }
 
     const h = Math.min(H * .34, 190), gx = W * .5, floor = u => ridge(BANDS[1], u, 0) * H;
@@ -690,9 +690,9 @@ onScroll();
         const tx = gx + (r1 - .5) * gw * .7, ty = gy - r2 * gh * .85;
         px += (tx - px) * p; py += (ty - py) * p;
       }
-      let s = 1.2;
+      let s = 1.7;
       if (coded) { px = Math.round(px / g) * g; py = Math.round(py / g) * g; s = g * .62; }
-      ctx.globalAlpha = alpha * (1 - p * .7) * (coded ? .55 + .45 * (r2 > .5) : .85);
+      ctx.globalAlpha = alpha * (1 - p * .7) * (coded ? .7 + .3 * (r2 > .5) : 1);
       ctx.fillRect(px, py, s, s);
     }
   }
@@ -708,8 +708,8 @@ onScroll();
       else { d -= Math.PI * r; x = gx + r; y = gy - side + d; nx = 1; ny = 0; }
       x += nx * off * 3; y += ny * off * 3;
       ctx.fillStyle = z < glow * .8 ? CODE : INK;
-      ctx.globalAlpha = (.35 + .5 * Math.exp(-off * off * 2)) * (.6 + .4 * glow);
-      ctx.fillRect(x, y, 1.2, 1.2);
+      ctx.globalAlpha = (.5 + .5 * Math.exp(-off * off * 2)) * (.7 + .3 * glow);
+      ctx.fillRect(x, y, 1.6, 1.6);
     }
     // keyhole, and a light that sweeps down the doorway while it works
     ctx.fillStyle = CODE;
