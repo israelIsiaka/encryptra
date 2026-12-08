@@ -29,6 +29,9 @@ def kinds(text):
     ("Logged from 197.210.54.12 yesterday", "197.210.54.12", "ONLINE"),
     ("Phone IMEI 356938035643809 lost", "356938035643809", "ONLINE"),
     ("Born on 3rd March 1990", "3rd March 1990", "DATE"),
+    ("She will return on 3 March.", "3 March", "DATE"),
+    ("Paid on Jan 21st by transfer", "Jan 21st", "DATE"),
+    ("She kept my ration card (card no. RC-55190) for weeks", "RC-55190", "ID"),
     ("Call +234 803 555 1234 now", "+234 803 555 1234", "PHONE"),
 ])
 def test_identifiers(text, value, kind):
@@ -41,6 +44,8 @@ def test_identifiers(text, value, kind):
     "The meeting is at 10:30:45 today",            # a time is not an IP address
     "Email me at the office",                      # no handle
     "She is 34 and has 2 children",
+    "She may 5 times a day ask for help",          # "may" without a capital and a year is not a month
+    "The report for March 2026 is late",           # a month and year without a day is not a date
 ])
 def test_no_false_alarms(text):
     found = {k for _, k in kinds(text)} - {"SENSITIVE"}

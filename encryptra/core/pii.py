@@ -185,7 +185,9 @@ PATTERNS: list[Pattern] = [
 
     # ---- government and organisation IDs -----------------------------------------
     _p("ID", "NIN or BVN", r"(?<![\w.])\d{11}" + _NUM_END),
-    _p("ID", "Labelled ID", r"\b(?:" + _ID_LABELS + r")\s*(?:no\.?|num(?:ber)?\.?|#|ID)?\s*[:#.\-]?\s*"
+    # One extra word or a bracket may sit between the label and "no.": "ration card (card no. RC-55190)".
+    _p("ID", "Labelled ID", r"\b(?:" + _ID_LABELS + r")\s*\(?\s*(?:(?:[a-z]+\s+)?(?:no\.?|num(?:ber)?\.?|#|ID))?"
+       r"\s*[:#.\-]?\s*"
        r"([A-Z0-9](?:[A-Z0-9/-]*\d[A-Z0-9/-]*)(?<![/-]))", re.IGNORECASE, group=1,
        check=lambda v: len(v) >= 4 and not re.fullmatch(r"(?:19|20)\d\d", v)),   # "case 2024" is a year
     _p("ID", "Passport number", r"\b[A-Z]\d{8}\b"),                                   # Nigerian passport
@@ -209,7 +211,10 @@ PATTERNS: list[Pattern] = [
        r"\b(?:\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2})"
        r"|\d{4}-\d{2}-\d{2}"
        rf"|\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTHS}\.?,?\s+\d{{4}}"
-       rf"|{_MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}})\b", re.IGNORECASE),
+       rf"|{_MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?,?\s+\d{{4}}"
+       # No year ("on 3 March", "Jan 21st"): the month must be capitalised, so "she may 5 times" is not a date.
+       rf"|\d{{1,2}}(?:st|nd|rd|th)?\s+(?-i:(?=[A-Z])){_MONTHS}"
+       rf"|(?-i:(?=[A-Z])){_MONTHS}\.?\s+\d{{1,2}}(?:st|nd|rd|th)?)\b", re.IGNORECASE),
 
     # ---- places ------------------------------------------------------------------
     _p("PLACE", "Street address",
