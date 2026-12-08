@@ -128,7 +128,8 @@ Requires Python 3.12.
 
 ```bash
 python -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt     # Windows: .venv\Scripts\python
+.venv/bin/python -m pip install --require-hashes -r requirements.txt   # Windows: .venv\Scripts\python
+.venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python -m pytest -q
 .venv/bin/python -m ruff check .                              # lint, including security rules
 .venv/bin/python run.py                                       # run the app
