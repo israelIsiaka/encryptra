@@ -386,11 +386,26 @@
       <p class="lead">PII is any detail that can identify a person. <a href="https://en.wikipedia.org/wiki/Personal_data">What is PII?</a></p>
     </div>
     <div class="grid2 reveal">
-      <div class="card"><h3>Hidden automatically</h3><p>Names, phones, emails, NIN, BVN and other IDs, bank numbers, birth dates and addresses.</p></div>
-      <div class="card"><h3>Flagged for you to decide</h3><p>Health, religion, ethnicity, abuse and other sensitive topics, and clues that point to one person.</p></div>
+      <div class="card"><h3>Hidden automatically</h3><p>Phones, emails, NIN, BVN and other IDs, bank numbers, dates and addresses. Names after a title such as Mr, Alhaji or Hajiya, and every name in your own spreadsheets.</p></div>
+      <div class="card"><h3>Flagged for you to decide</h3><p>Other possible names, health, religion, ethnicity, abuse and other sensitive topics, and clues that point to one person.</p></div>
       <div class="card"><h3>NDPR, the Nigeria Data Protection Act and GDPR</h3><p>Both Nigeria's <a href="https://ndpc.gov.ng">NDPR and Data Protection Act 2023</a> and the EU's <a href="https://gdpr-info.eu">GDPR</a> say to share no more personal data than a task needs.</p></div>
     </div>
     <p class="fineprint">Encryptra is a tool, not legal advice.</p>
+  </div>
+</section>
+
+<section id="accuracy">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>How well it finds details</h2>
+      <p class="lead">We tested it on 50 made-up case notes with 142 personal details marked by hand.</p>
+    </div>
+    <div class="facts reveal">
+      <div class="fact"><h3>94% precision</h3><p>Of everything it highlights, 94 in 100 really are personal details.</p></div>
+      <div class="fact"><h3>78% recall</h3><p>Of all the personal details in the notes, 78 in 100 are highlighted for you to review.</p></div>
+      <div class="fact"><h3>48 of 48 numbers</h3><p>Every phone, email, ID, bank and card number, date, plate and online handle was found.</p></div>
+    </div>
+    <p class="fineprint">The details it misses are names and places, mostly first names written without a title. That is why you see every highlight before anything is copied. If you change nothing, it hides 51% of the details and nothing that isn't personal. F1 0.85, F2 0.81. With this many notes, the true recall could be anywhere from 71% to 84%. Names from your own spreadsheets are always hidden, and this test does not count them. <a href="https://github.com/israelIsiaka/encryptra/tree/main/tests/benchmark">See the notes and how we score them</a>.</p>
   </div>
 </section>
 

@@ -86,6 +86,23 @@ Spreadsheets have no fixed layout, so the app does not rely on column names alon
 
 Settings hold an organisation-wide "always hide" list and a "never hide" list.
 
+### How well it finds details
+
+Tested on 50 made-up case notes containing 142 personal details, each marked by hand ([`tests/benchmark`](tests/benchmark)). The notes are pasted text, so no spreadsheet columns are used. The ranges are 95% confidence intervals.
+
+| | Precision | Recall | F1 | F2 |
+|---|---|---|---|---|
+| **Highlighted for review** (ticked or not) | 94% (88–97%) | 78% (71–84%) | 0.85 | 0.81 |
+| **Hidden with no changes by staff** (ticked) | 100% (95–100%) | 51% (43–59%) | 0.68 | 0.57 |
+
+- **Precision** is the share of highlights that really are personal details.
+- **Recall** is the share of personal details that were highlighted.
+- **F2** weights recall twice as much as precision, because a missed detail is a leak.
+
+All 48 phones, emails, IDs, bank and card numbers, dates, plates and online identifiers were found. The details still missed are all names and places: 67% of names are highlighted and 21% are ticked on their own. Names after a title are ticked. Single first names with no title, and names written in lower case, are the usual misses. This is why staff review every note.
+
+The figures are only a guide. There are few notes, the same team wrote the notes and the detector, and kinds with only a few examples (cards, plates) prove little on their own. To score the current code, run `python tests/benchmark/score.py --show`. A test fails if the scores drop below these figures.
+
 ## Security design
 
 - **Key vault.** One file in the user's app-data folder, readable only by that user. It is encrypted with AES-256-GCM under a key derived from the master password with scrypt (N=2^17, r=8, p=1). It is written atomically and the previous copy is kept, so a crash cannot lose keys. After a password change, the kept copy is re-saved under the new password. Only one copy of the app runs per user, so two windows can never overwrite each other's keys.
