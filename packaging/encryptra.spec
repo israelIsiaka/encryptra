@@ -66,7 +66,7 @@ if sys.platform == "darwin":
             "NSHighResolutionCapable": True,
             "NSRequiresAquaSystemAppearance": False,  # follow light/dark mode
             "LSApplicationCategoryType": "public.app-category.productivity",
-            "NSHumanReadableCopyright": "© 2026 Startbench Innovation Hub. Free software under the GNU GPL v3.",
+            "NSHumanReadableCopyright": "© 2026 Israel Isiaka. Free for everyone, including non-profit organisations, under the GNU GPL v3.",
             # Double-clicking a .encryptra file opens it in the app.
             "UTExportedTypeDeclarations": [{
                 "UTTypeIdentifier": f"{BUNDLE_ID}.encrypted",

@@ -182,6 +182,6 @@ docs/          the website (getencryptra.com), served by GitHub Pages
 
 ## Licence
 
-Copyright © 2026 Startbench Innovation Hub.
+Copyright © 2026 Israel Isiaka.
 
-Encryptra is free software under the [GNU General Public License v3](LICENSE). You may use, study, share and change it. If you share a changed version, you must share its source code under the same licence. It comes with no warranty.
+Encryptra is free for everyone, including non-profit organisations. It is free software under the [GNU General Public License v3](LICENSE). You may use, study, share and change it. If you share a changed version, you must share its source code under the same licence. It comes with no warranty.

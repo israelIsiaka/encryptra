@@ -360,8 +360,8 @@ class MainWindow(QMainWindow):
                           f"<h3>{APP_NAME}</h3><p>{TAGLINE}</p><p>Version {__version__}</p>"
                           "<p>Hide personal details before using AI tools, and protect files with "
                           "their own keys. Everything happens on this computer.</p>"
-                          "<p>Free and open source under the GNU General Public License v3.<br>"
-                          "© 2026 Startbench Innovation Hub</p>")
+                          "<p>Free for everyone, including non-profit organisations. Open source under the "
+                          "GNU General Public License v3.<br>© 2026 Israel Isiaka</p>")
 
     def closeEvent(self, event) -> None:
         if self.tray is not None and self.tray.isVisible() and not self.quitting:
