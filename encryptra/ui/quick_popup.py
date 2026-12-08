@@ -277,7 +277,7 @@ class QuickPopup(QWidget):
         if self.mode == HIDE:
             session = Session()
             safe = apply(self.text, [d for d in self.detections if d.enabled], session)
-            label = "Quick hide: " + " ".join(self.text.split()[:6])
+            label = "Quick hide: " + " ".join(safe.split()[:6])   # safe words only: shown on screen and in file names
             self.vault.add(KIND_MASK, label, mapping=session.mapping)
             # Replaces the real text on the clipboard, so it is not pasted anywhere by mistake.
             QGuiApplication.clipboard().setText(safe)

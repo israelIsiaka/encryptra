@@ -15,6 +15,7 @@ so records cannot be reordered, swapped between files, or cut off.
 from __future__ import annotations
 
 import json
+import os
 import secrets
 import struct
 from collections.abc import Callable
@@ -127,7 +128,8 @@ def decrypt_file(src: Path, out_dir: Path, key: bytes, progress: Progress = None
         out = free_path(Path(out_dir) / name)
         tmp = out.with_name(out.name + ".part")
         try:
-            with open(tmp, "wb") as fout:
+            # The opened file is the real thing: other accounts on this computer must not read it.
+            with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as fout:
                 index, last = 1, False
                 while not last:
                     data, last = take(index)

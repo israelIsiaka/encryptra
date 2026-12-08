@@ -187,20 +187,33 @@ def table_to_text(headers: list[str], rows: list[list[str]]) -> str:
     return buf.getvalue()
 
 
+def _inert(value: str) -> str:
+    """A CSV cell Excel will show as text, never run as a formula.
+
+    The AI's reply is untrusted: a cell such as =HYPERLINK("https://…?"&A2) would send the restored real
+    names away when the file is opened. Signed numbers and phone numbers (+234 803…, -5) are left alone."""
+    if value.startswith(("=", "@", "\t", "\r")) or (
+            value.startswith(("+", "-")) and re.search(r"[^\d\s.,()/+-]", value)):
+        return "'" + value
+    return value
+
+
 def save_table(path: Path, headers: list[str], rows: list[list[str]]) -> None:
     path = Path(path)
     if path.suffix.lower() == ".xlsx":
         from openpyxl import Workbook
         wb = Workbook()
         ws = wb.active
-        ws.append(headers)
-        for r in rows:
+        for r in [headers] + rows:
             ws.append(r)
+            for cell in ws[ws.max_row]:
+                if cell.data_type == "f":   # openpyxl turns any text starting with "=" into a formula
+                    cell.data_type = "s"
         wb.save(path)
     else:
         # utf-8-sig so Excel on Windows shows accented names correctly.
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
-            csv.writer(f).writerows([headers] + rows)
+            csv.writer(f).writerows([_inert(str(v)) for v in r] for r in [headers] + rows)
 
 
 # ---- Word -------------------------------------------------------------------

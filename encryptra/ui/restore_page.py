@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
 
 from ..core import documents
 from ..core.masking import restore
-from ..core.vault import KIND_MASK, Vault
+from ..core.vault import KIND_MASK, Vault, owner_only
 from .common import SECRET_CLEAR_SECONDS, copy_secret, hint, page_header, primary, read_table_asking
 from .hide_page import MAX_OPEN_MB, OPEN_FILTER, DropTextEdit
 
@@ -189,6 +189,7 @@ class RestorePage(QWidget):
                 documents.save_text_pdf(Path(path), self.result.toPlainText())
             else:
                 Path(path).write_text(self.result.toPlainText(), encoding="utf-8")
+            owner_only(Path(path))   # it holds the real details again
             self.status.setText(f"Saved {Path(path).name}")
         except OSError as exc:
             QMessageBox.warning(self, "Could Not Save", str(exc))
