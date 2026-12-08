@@ -1,0 +1,2762 @@
+[
+ {
+  "text": "Hadiza Ibrahim (0803 555 1234, hadiza@example.org) at Zamfara Shelter needs water. Hadiza said Mallam Musa Garba visited. NIN 12345678901, born 12/03/1990. Blessing and hope.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ],
+   [
+    "hadiza@example.org",
+    "EMAIL",
+    "pattern",
+    true,
+    "Email address"
+   ],
+   [
+    "Zamfara Shelter",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Musa Garba",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "12345678901",
+    "ID",
+    "pattern",
+    true,
+    "NIN or BVN"
+   ],
+   [
+    "12/03/1990",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "Hadiza Ibrahim ([PHONE_1], [EMAIL_1]) at Zamfara Shelter needs water. Hadiza said Mallam [PERSON_1] visited. NIN [ID_1], born [DATE_1]. Blessing and hope.",
+  "mapping": {
+   "PHONE_1": "0803 555 1234",
+   "EMAIL_1": "hadiza@example.org",
+   "PERSON_1": "Musa Garba",
+   "ID_1": "12345678901",
+   "DATE_1": "12/03/1990"
+  }
+ },
+ {
+  "text": "Hope Bridge Foundation",
+  "found": [
+   [
+    "Hope Bridge Foundation",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Hope Bridge Foundation",
+  "mapping": {}
+ },
+ {
+  "text": "Met Amina Yusuf at the clinic. Visited Musa Garba. Spoke To Hadiza Ibrahim. Grace Adeyemi came.",
+  "found": [
+   [
+    "Amina Yusuf",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Musa Garba",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Grace Adeyemi",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Met Amina Yusuf at the clinic. Visited Musa Garba. Spoke To Hadiza Ibrahim. Grace Adeyemi came.",
+  "mapping": {}
+ },
+ {
+  "text": "The caseworker visited with Hajiya Fatima Bello. Name: Mrs Hadiza Ibrahim\nNeed,Who\nDisability support,Fatima Bello\nHealth,Hadiza Ibrahim\n",
+  "found": [
+   [
+    "Fatima Bello",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "Mrs Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "Disability",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Health"
+   ],
+   [
+    "Fatima Bello",
+    "PERSON",
+    "suggested",
+    true,
+    "Possible name"
+   ],
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Possible name"
+   ]
+  ],
+  "masked": "The caseworker visited with Hajiya [PERSON_1]. Name: [PERSON_2]\nNeed,Who\nDisability support,[PERSON_1]\nHealth,[PERSON_3]\n",
+  "mapping": {
+   "PERSON_1": "Fatima Bello",
+   "PERSON_2": "Mrs Hadiza Ibrahim",
+   "PERSON_3": "Hadiza Ibrahim"
+  }
+ },
+ {
+  "text": "A table stays where it stands, a merged cell is read once, and a table inside a table is not lost.",
+  "found": [],
+  "masked": "A table stays where it stands, a merged cell is read once, and a table inside a table is not lost.",
+  "mapping": {}
+ },
+ {
+  "text": "Merged title",
+  "found": [],
+  "masked": "Merged title",
+  "mapping": {}
+ },
+ {
+  "text": "Hadiza Ibrahim",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Hadiza Ibrahim",
+  "mapping": {}
+ },
+ {
+  "text": "Inner detail",
+  "found": [],
+  "masked": "Inner detail",
+  "mapping": {}
+ },
+ {
+  "text": "A one-page PDF holding text (or nothing, like a scan).",
+  "found": [],
+  "masked": "A one-page PDF holding text (or nothing, like a scan).",
+  "mapping": {}
+ },
+ {
+  "text": "text, name",
+  "found": [],
+  "masked": "text, name",
+  "mapping": {}
+ },
+ {
+  "text": "0803 555 1234",
+  "found": [
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "0803 555 1234"
+  }
+ },
+ {
+  "text": "Musa Garba",
+  "found": [
+   [
+    "Musa Garba",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Musa Garba",
+  "mapping": {}
+ },
+ {
+  "text": "Blessing and hope",
+  "found": [],
+  "masked": "Blessing and hope",
+  "mapping": {}
+ },
+ {
+  "text": "Dear [Person 1] in PLACE_2, see [PERSON_9].",
+  "found": [],
+  "masked": "Dear [Person 1] in PLACE_2, see [PERSON_9].",
+  "mapping": {}
+ },
+ {
+  "text": "Case_id,Full_name,Age,Location,message\n1001,Maryam Muhammad,34,Kano Shelter,Maryam needs school for two children\n",
+  "found": [
+   [
+    "Maryam Muhammad",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Kano Shelter",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Case_id,Full_name,Age,Location,message\n1001,Maryam Muhammad,34,Kano Shelter,Maryam needs school for two children\n",
+  "mapping": {}
+ },
+ {
+  "text": "correct horse battery",
+  "found": [],
+  "masked": "correct horse battery",
+  "mapping": {}
+ },
+ {
+  "text": "a new long password",
+  "found": [],
+  "masked": "a new long password",
+  "mapping": {}
+ },
+ {
+  "text": "old password here",
+  "found": [],
+  "masked": "old password here",
+  "mapping": {}
+ },
+ {
+  "text": "new password here",
+  "found": [],
+  "masked": "new password here",
+  "mapping": {}
+ },
+ {
+  "text": "long enough password",
+  "found": [],
+  "masked": "long enough password",
+  "mapping": {}
+ },
+ {
+  "text": "case note",
+  "found": [],
+  "masked": "case note",
+  "mapping": {}
+ },
+ {
+  "text": "Hadiza Ibrahim needs water.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Hadiza Ibrahim needs water.",
+  "mapping": {}
+ },
+ {
+  "text": "Before the table",
+  "found": [],
+  "masked": "Before the table",
+  "mapping": {}
+ },
+ {
+  "text": "After the table",
+  "found": [],
+  "masked": "After the table",
+  "mapping": {}
+ },
+ {
+  "text": "Dear Hadiza Ibrahim",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Dear Hadiza Ibrahim",
+  "mapping": {}
+ },
+ {
+  "text": "Dear Partner,\nThank you for the\nsupport this year.\nOfficer\nemeka@hb.org",
+  "found": [
+   [
+    "emeka@hb.org",
+    "EMAIL",
+    "pattern",
+    true,
+    "Email address"
+   ]
+  ],
+  "masked": "Dear Partner,\nThank you for the\nsupport this year.\nOfficer\n[EMAIL_1]",
+  "mapping": {
+   "EMAIL_1": "emeka@hb.org"
+  }
+ },
+ {
+  "text": "Dear Partner,\nThank you for the support this year.\nOfficer\nemeka@hb.org",
+  "found": [
+   [
+    "emeka@hb.org",
+    "EMAIL",
+    "pattern",
+    true,
+    "Email address"
+   ]
+  ],
+  "masked": "Dear Partner,\nThank you for the support this year.\nOfficer\n[EMAIL_1]",
+  "mapping": {
+   "EMAIL_1": "emeka@hb.org"
+  }
+ },
+ {
+  "text": "Zamfara Shelter",
+  "found": [
+   [
+    "Zamfara Shelter",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Zamfara Shelter",
+  "mapping": {}
+ },
+ {
+  "text": "Blessing Okafor",
+  "found": [
+   [
+    "Blessing Okafor",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Blessing Okafor",
+  "mapping": {}
+ },
+ {
+  "text": "Dear Hadiza Ibrahim in Kano, see [PERSON_9].",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Dear Hadiza Ibrahim in Kano, see [PERSON_9].",
+  "mapping": {}
+ },
+ {
+  "text": "Kano Office",
+  "found": [
+   [
+    "Kano Office",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Kano Office",
+  "mapping": {}
+ },
+ {
+  "text": "Startbench helps",
+  "found": [],
+  "masked": "Startbench helps",
+  "mapping": {}
+ },
+ {
+  "text": "Amina  Yusuf",
+  "found": [
+   [
+    "Amina  Yusuf",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Amina  Yusuf",
+  "mapping": {}
+ },
+ {
+  "text": "amina yusuf",
+  "found": [],
+  "masked": "amina yusuf",
+  "mapping": {}
+ },
+ {
+  "text": "Kano Shelter",
+  "found": [
+   [
+    "Kano Shelter",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Kano Shelter",
+  "mapping": {}
+ },
+ {
+  "text": "letter (unlocked).pdf",
+  "found": [],
+  "masked": "letter (unlocked).pdf",
+  "mapping": {}
+ },
+ {
+  "text": "wrong password!!",
+  "found": [],
+  "masked": "wrong password!!",
+  "mapping": {}
+ },
+ {
+  "text": "Amina Bello,71,F,7",
+  "found": [
+   [
+    "Amina Bello",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Amina Bello,71,F,7",
+  "mapping": {}
+ },
+ {
+  "text": "Mrs Hadiza Ibrahim",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Mrs [PERSON_1]",
+  "mapping": {
+   "PERSON_1": "Hadiza Ibrahim"
+  }
+ },
+ {
+  "text": "Amina Yusuf",
+  "found": [
+   [
+    "Amina Yusuf",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Amina Yusuf",
+  "mapping": {}
+ },
+ {
+  "text": "Grace Adeyemi",
+  "found": [
+   [
+    "Grace Adeyemi",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Grace Adeyemi",
+  "mapping": {}
+ },
+ {
+  "text": "Fatima Bello",
+  "found": [
+   [
+    "Fatima Bello",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Fatima Bello",
+  "mapping": {}
+ },
+ {
+  "text": "Full Name",
+  "found": [
+   [
+    "Full Name",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Full Name",
+  "mapping": {}
+ },
+ {
+  "text": "Musa Bello",
+  "found": [
+   [
+    "Musa Bello",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Musa Bello",
+  "mapping": {}
+ },
+ {
+  "text": "Hidden staff",
+  "found": [],
+  "masked": "Hidden staff",
+  "mapping": {}
+ },
+ {
+  "text": "Herr Müller kam gestern.",
+  "found": [
+   [
+    "Müller",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Herr [PERSON_1] kam gestern.",
+  "mapping": {
+   "PERSON_1": "Müller"
+  }
+ },
+ {
+  "text": "Mme Dupont a appelé.",
+  "found": [
+   [
+    "Dupont",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Mme [PERSON_1] a appelé.",
+  "mapping": {
+   "PERSON_1": "Dupont"
+  }
+ },
+ {
+  "text": "La Señora María José García llamó.",
+  "found": [
+   [
+    "María José García",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "La Señora [PERSON_1] llamó.",
+  "mapping": {
+   "PERSON_1": "María José García"
+  }
+ },
+ {
+  "text": "María José García",
+  "found": [
+   [
+    "María José García",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "María José García",
+  "mapping": {}
+ },
+ {
+  "text": "Dr. Jan van der Berg signed it.",
+  "found": [
+   [
+    "Jan van der Berg",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Dr. [PERSON_1] signed it.",
+  "mapping": {
+   "PERSON_1": "Jan van der Berg"
+  }
+ },
+ {
+  "text": "Jan van der Berg",
+  "found": [
+   [
+    "Jan van der Berg",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Jan van der Berg",
+  "mapping": {}
+ },
+ {
+  "text": "Je m'appelle Élodie Martin.",
+  "found": [
+   [
+    "Élodie Martin",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Je m'appelle [PERSON_1].",
+  "mapping": {
+   "PERSON_1": "Élodie Martin"
+  }
+ },
+ {
+  "text": "Élodie Martin",
+  "found": [
+   [
+    "Élodie Martin",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Élodie Martin",
+  "mapping": {}
+ },
+ {
+  "text": "Mr O'Brien and Mr McDonald came.",
+  "found": [
+   [
+    "O'Brien",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "McDonald",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Mr [PERSON_1] and Mr [PERSON_2] came.",
+  "mapping": {
+   "PERSON_1": "O'Brien",
+   "PERSON_2": "McDonald"
+  }
+ },
+ {
+  "text": "Seán Ó Briain",
+  "found": [
+   [
+    "Seán Ó Briain",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Seán Ó Briain",
+  "mapping": {}
+ },
+ {
+  "text": "Possible name",
+  "found": [],
+  "masked": "Possible name",
+  "mapping": {}
+ },
+ {
+  "text": "Zofia Łukasiewicz",
+  "found": [
+   [
+    "Zofia Łukasiewicz",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Zofia Łukasiewicz",
+  "mapping": {}
+ },
+ {
+  "text": "Common first name",
+  "found": [],
+  "masked": "Common first name",
+  "mapping": {}
+ },
+ {
+  "text": "Hadiza Ibrahim needs water. The Kano Office called.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Kano Office",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Hadiza Ibrahim needs water. The Kano Office called.",
+  "mapping": {}
+ },
+ {
+  "text": "Name: Mrs Hadiza Ibrahim\nPhone: 0803 555 1234\nCalled Amina Yusuf\nAddress: Block C",
+  "found": [
+   [
+    "Mrs Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ],
+   [
+    "Amina Yusuf",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ]
+  ],
+  "masked": "Name: [PERSON_1]\nPhone: [PHONE_1]\nCalled [PERSON_2]\nAddress: Block C",
+  "mapping": {
+   "PERSON_1": "Mrs Hadiza Ibrahim",
+   "PHONE_1": "0803 555 1234",
+   "PERSON_2": "Amina Yusuf"
+  }
+ },
+ {
+  "text": "We met Seán Ó Briain and Zofia Łukasiewicz. Łukasz said he would come back.",
+  "found": [
+   [
+    "Seán Ó Briain",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Zofia Łukasiewicz",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Łukasz",
+    "PERSON",
+    "suggested",
+    false,
+    "Common first name"
+   ]
+  ],
+  "masked": "We met Seán Ó Briain and Zofia Łukasiewicz. Łukasz said he would come back.",
+  "mapping": {}
+ },
+ {
+  "text": "The Pan African Congress met Lady Health Workers.",
+  "found": [
+   [
+    "Pan African Congress",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Lady Health Workers",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "The Pan African Congress met Lady Health Workers.",
+  "mapping": {}
+ },
+ {
+  "text": "BT /F1 12 Tf 20 100 Td (",
+  "found": [],
+  "masked": "BT /F1 12 Tf 20 100 Td (",
+  "mapping": {}
+ },
+ {
+  "text": "Staff upload the safe file to their AI tool, so an Excel file must come back as Excel, Word as Word.",
+  "found": [],
+  "masked": "Staff upload the safe file to their AI tool, so an Excel file must come back as Excel, Word as Word.",
+  "mapping": {}
+ },
+ {
+  "text": "The AI hands back a Word or Excel file; restoring gives the same type with the real details in it.",
+  "found": [],
+  "masked": "The AI hands back a Word or Excel file; restoring gives the same type with the real details in it.",
+  "mapping": {}
+ },
+ {
+  "text": "Staff must choose, not silently get the first sheet. Cancelling opens nothing.",
+  "found": [],
+  "masked": "Staff must choose, not silently get the first sheet. Cancelling opens nothing.",
+  "mapping": {}
+ },
+ {
+  "text": "A PDF comes in, a safe PDF goes to the AI, and the AI's PDF comes back with the real details.",
+  "found": [],
+  "masked": "A PDF comes in, a safe PDF goes to the AI, and the AI's PDF comes back with the real details.",
+  "mapping": {}
+ },
+ {
+  "text": "Mrs Hadiza Ibrahim (0803 555 1234) needs water.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Mrs [PERSON_1] ([PHONE_1]) needs water.",
+  "mapping": {
+   "PERSON_1": "Hadiza Ibrahim",
+   "PHONE_1": "0803 555 1234"
+  }
+ },
+ {
+  "text": "Save as Excel File…",
+  "found": [
+   [
+    "Excel File",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Save as Excel File…",
+  "mapping": {}
+ },
+ {
+  "text": "register (safe).xlsx",
+  "found": [],
+  "masked": "register (safe).xlsx",
+  "mapping": {}
+ },
+ {
+  "text": "Save as Word File…",
+  "found": [
+   [
+    "Word File",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Save as Word File…",
+  "mapping": {}
+ },
+ {
+  "text": "Full Name,Health Condition,Notes\nHadiza Ibrahim,Diabetes,visited by Amina Yusuf\n",
+  "found": [
+   [
+    "Full Name",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Health Condition",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "Diabetes",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Health"
+   ],
+   [
+    "Amina Yusuf",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Full Name,Health Condition,Notes\nHadiza Ibrahim,Diabetes,visited by Amina Yusuf\n",
+  "mapping": {}
+ },
+ {
+  "text": "Dear [PERSON_1], we will visit you at [PLACE_1].",
+  "found": [],
+  "masked": "Dear [PERSON_1], we will visit you at [PLACE_1].",
+  "mapping": {}
+ },
+ {
+  "text": "Dear Hadiza Ibrahim, we will visit you at Block C, Gusau.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Dear Hadiza Ibrahim, we will visit you at Block C, Gusau.",
+  "mapping": {}
+ },
+ {
+  "text": "Dear Mrs Hadiza Ibrahim,\nWe called 0803 555 1234 about the shelter.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Dear Mrs [PERSON_1],\nWe called [PHONE_1] about the shelter.",
+  "mapping": {
+   "PERSON_1": "Hadiza Ibrahim",
+   "PHONE_1": "0803 555 1234"
+  }
+ },
+ {
+  "text": "Save as PDF File…",
+  "found": [],
+  "masked": "Save as PDF File…",
+  "mapping": {}
+ },
+ {
+  "text": "report (safe).docx",
+  "found": [],
+  "masked": "report (safe).docx",
+  "mapping": {}
+ },
+ {
+  "text": "Health Condition",
+  "found": [
+   [
+    "Health Condition",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Health Condition",
+  "mapping": {}
+ },
+ {
+  "text": "Next step",
+  "found": [],
+  "masked": "Next step",
+  "mapping": {}
+ },
+ {
+  "text": "Visit [PERSON_1]",
+  "found": [],
+  "masked": "Visit [PERSON_1]",
+  "mapping": {}
+ },
+ {
+  "text": "Block C, Gusau",
+  "found": [],
+  "masked": "Block C, Gusau",
+  "mapping": {}
+ },
+ {
+  "text": "Visit Hadiza Ibrahim",
+  "found": [
+   [
+    "Visit Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Visit Hadiza Ibrahim",
+  "mapping": {}
+ },
+ {
+  "text": "letter (safe).pdf",
+  "found": [],
+  "masked": "letter (safe).pdf",
+  "mapping": {}
+ },
+ {
+  "text": "letter (safe) (restored).pdf",
+  "found": [],
+  "masked": "letter (safe) (restored).pdf",
+  "mapping": {}
+ },
+ {
+  "text": "cannot be reset",
+  "found": [],
+  "masked": "cannot be reset",
+  "mapping": {}
+ },
+ {
+  "text": "letter (restored).docx",
+  "found": [],
+  "masked": "letter (restored).docx",
+  "mapping": {}
+ },
+ {
+  "text": "reply (restored).xlsx",
+  "found": [],
+  "masked": "reply (restored).xlsx",
+  "mapping": {}
+ },
+ {
+  "text": "A JPEG with an EXIF block that records a GPS location, like a phone photo.",
+  "found": [],
+  "masked": "A JPEG with an EXIF block that records a GPS location, like a phone photo.",
+  "mapping": {}
+ },
+ {
+  "text": "A .jpg that is really another image type must not reach that type's decoder.",
+  "found": [],
+  "masked": "A .jpg that is really another image type must not reach that type's decoder.",
+  "mapping": {}
+ },
+ {
+  "text": "not a photo",
+  "found": [],
+  "masked": "not a photo",
+  "mapping": {}
+ },
+ {
+  "text": "visit (safe).jpg",
+  "found": [],
+  "masked": "visit (safe).jpg",
+  "mapping": {}
+ },
+ {
+  "text": "text, value, kind",
+  "found": [],
+  "masked": "text, value, kind",
+  "mapping": {}
+ },
+ {
+  "text": "Call 0803 555 1234, NIN 12345678901, HIV.",
+  "found": [
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ],
+   [
+    "12345678901",
+    "ID",
+    "pattern",
+    true,
+    "NIN or BVN"
+   ],
+   [
+    "HIV",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Health"
+   ]
+  ],
+  "masked": "Call [PHONE_1], NIN [ID_1], HIV.",
+  "mapping": {
+   "PHONE_1": "0803 555 1234",
+   "ID_1": "12345678901"
+  }
+ },
+ {
+  "text": "She is the only blind woman in Camp B. Her husband, the village head, came with the daughter of the chief imam. The only nurse at Kano Clinic helped.",
+  "found": [
+   [
+    "the only blind woman",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Only one of a kind"
+   ],
+   [
+    "the village head",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Role in the community"
+   ],
+   [
+    "daughter of the chief imam",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Related to someone known"
+   ],
+   [
+    "The only nurse",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Only one of a kind"
+   ],
+   [
+    "Kano Clinic",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "She is the only blind woman in Camp B. Her husband, the village head, came with the daughter of the chief imam. The only nurse at Kano Clinic helped.",
+  "mapping": {}
+ },
+ {
+  "text": "Unlabelled numbers count only with the right check digit. (After a label such as DNI, any\n    number is hidden, which the labelled-ID rule already covers.)",
+  "found": [],
+  "masked": "Unlabelled numbers count only with the right check digit. (After a label such as DNI, any\n    number is hidden, which the labelled-ID rule already covers.)",
+  "mapping": {}
+ },
+ {
+  "text": "Card 4111 1111 1111 1112 is not valid",
+  "found": [],
+  "masked": "Card 4111 1111 1111 1112 is not valid",
+  "mapping": {}
+ },
+ {
+  "text": "In this case 2024 was hard",
+  "found": [],
+  "masked": "In this case 2024 was hard",
+  "mapping": {}
+ },
+ {
+  "text": "The meeting is at 10:30:45 today",
+  "found": [],
+  "masked": "The meeting is at 10:30:45 today",
+  "mapping": {}
+ },
+ {
+  "text": "Email me at the office",
+  "found": [],
+  "masked": "Email me at the office",
+  "mapping": {}
+ },
+ {
+  "text": "She is 34 and has 2 children",
+  "found": [],
+  "masked": "She is 34 and has 2 children",
+  "mapping": {}
+ },
+ {
+  "text": "She is HIV positive, a Christian, and survived domestic violence. She aids others; tb is lowercase.",
+  "found": [
+   [
+    "HIV positive",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Health"
+   ],
+   [
+    "Christian",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Religion or belief"
+   ],
+   [
+    "domestic violence",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Violence and abuse"
+   ]
+  ],
+  "masked": "She is HIV positive, a Christian, and survived domestic violence. She aids others; tb is lowercase.",
+  "mapping": {}
+ },
+ {
+  "text": "El número 12345678A no es válido",
+  "found": [],
+  "masked": "El número 12345678A no es válido",
+  "mapping": {}
+ },
+ {
+  "text": "Numéro 1 85 05 78 006 084 92 faux",
+  "found": [],
+  "masked": "Numéro 1 85 05 78 006 084 92 faux",
+  "mapping": {}
+ },
+ {
+  "text": "Numărul 1960823412349 greșit",
+  "found": [],
+  "masked": "Numărul 1960823412349 greșit",
+  "mapping": {}
+ },
+ {
+  "text": "Number 1234567A is a typo",
+  "found": [],
+  "masked": "Number 1234567A is a typo",
+  "mapping": {}
+ },
+ {
+  "text": "Order 123456-7890 is not a date",
+  "found": [],
+  "masked": "Order 123456-7890 is not a date",
+  "mapping": {}
+ },
+ {
+  "text": "The meeting took place Monday 12 May",
+  "found": [],
+  "masked": "The meeting took place Monday 12 May",
+  "mapping": {}
+ },
+ {
+  "text": "As shown by Okafor et al. Smith 2020 found the same",
+  "found": [],
+  "masked": "As shown by Okafor et al. Smith 2020 found the same",
+  "mapping": {}
+ },
+ {
+  "text": "In 2024 MSF reported more cases",
+  "found": [],
+  "masked": "In 2024 MSF reported more cases",
+  "mapping": {}
+ },
+ {
+  "text": "The 3rd Brigade 3 unit moved on",
+  "found": [],
+  "masked": "The 3rd Brigade 3 unit moved on",
+  "mapping": {}
+ },
+ {
+  "text": "Card 4111 1111 1111 1111 was used",
+  "found": [
+   [
+    "4111 1111 1111 1111",
+    "CARD",
+    "pattern",
+    true,
+    "Card number"
+   ]
+  ],
+  "masked": "Card [CARD_1] was used",
+  "mapping": {
+   "CARD_1": "4111 1111 1111 1111"
+  }
+ },
+ {
+  "text": "4111 1111 1111 1111",
+  "found": [
+   [
+    "4111 1111 1111 1111",
+    "CARD",
+    "pattern",
+    true,
+    "Card number"
+   ]
+  ],
+  "masked": "[CARD_1]",
+  "mapping": {
+   "CARD_1": "4111 1111 1111 1111"
+  }
+ },
+ {
+  "text": "IBAN GB82 WEST 1234 5698 7654 32 please",
+  "found": [
+   [
+    "GB82 WEST 1234 5698 7654 32",
+    "ACCOUNT",
+    "pattern",
+    true,
+    "IBAN"
+   ]
+  ],
+  "masked": "IBAN [ACCOUNT_1] please",
+  "mapping": {
+   "ACCOUNT_1": "GB82 WEST 1234 5698 7654 32"
+  }
+ },
+ {
+  "text": "GB82 WEST 1234 5698 7654 32",
+  "found": [
+   [
+    "GB82 WEST 1234 5698 7654 32",
+    "ACCOUNT",
+    "pattern",
+    true,
+    "IBAN"
+   ]
+  ],
+  "masked": "[ACCOUNT_1]",
+  "mapping": {
+   "ACCOUNT_1": "GB82 WEST 1234 5698 7654 32"
+  }
+ },
+ {
+  "text": "Account 0123456789.",
+  "found": [
+   [
+    "0123456789",
+    "ACCOUNT",
+    "pattern",
+    true,
+    "Bank account (NUBAN)"
+   ]
+  ],
+  "masked": "Account [ACCOUNT_1].",
+  "mapping": {
+   "ACCOUNT_1": "0123456789"
+  }
+ },
+ {
+  "text": "NIN 12345678901.",
+  "found": [
+   [
+    "12345678901",
+    "ID",
+    "pattern",
+    true,
+    "NIN or BVN"
+   ]
+  ],
+  "masked": "NIN [ID_1].",
+  "mapping": {
+   "ID_1": "12345678901"
+  }
+ },
+ {
+  "text": "Passport A12345678 expired",
+  "found": [
+   [
+    "A12345678",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Passport [ID_1] expired",
+  "mapping": {
+   "ID_1": "A12345678"
+  }
+ },
+ {
+  "text": "Licence ABC12345AB12 seen",
+  "found": [
+   [
+    "ABC12345AB12",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Licence [ID_1] seen",
+  "mapping": {
+   "ID_1": "ABC12345AB12"
+  }
+ },
+ {
+  "text": "UNHCR no: 123-15C00456 registered",
+  "found": [
+   [
+    "123-15C00456",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "UNHCR no: [ID_1] registered",
+  "mapping": {
+   "ID_1": "123-15C00456"
+  }
+ },
+ {
+  "text": "Case ref: KD/2024/0193 opened",
+  "found": [
+   [
+    "KD/2024/0193",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Case ref: [ID_1] opened",
+  "mapping": {
+   "ID_1": "KD/2024/0193"
+  }
+ },
+ {
+  "text": "SSN 123-45-6789",
+  "found": [
+   [
+    "123-45-6789",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "SSN [ID_1]",
+  "mapping": {
+   "ID_1": "123-45-6789"
+  }
+ },
+ {
+  "text": "NI number AB 12 34 56 C",
+  "found": [
+   [
+    "AB 12 34 56 C",
+    "ID",
+    "pattern",
+    true,
+    "National Insurance number"
+   ]
+  ],
+  "masked": "NI number [ID_1]",
+  "mapping": {
+   "ID_1": "AB 12 34 56 C"
+  }
+ },
+ {
+  "text": "AB 12 34 56 C",
+  "found": [
+   [
+    "AB 12 34 56 C",
+    "ID",
+    "pattern",
+    true,
+    "National Insurance number"
+   ]
+  ],
+  "masked": "[ID_1]",
+  "mapping": {
+   "ID_1": "AB 12 34 56 C"
+  }
+ },
+ {
+  "text": "Lives at No. 12 Adeola Odeku Street, Lagos",
+  "found": [
+   [
+    "No. 12 Adeola Odeku Street",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "Lives at [PLACE_1], Lagos",
+  "mapping": {
+   "PLACE_1": "No. 12 Adeola Odeku Street"
+  }
+ },
+ {
+  "text": "No. 12 Adeola Odeku Street",
+  "found": [
+   [
+    "No. 12 Adeola Odeku Street",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "No. 12 Adeola Odeku Street"
+  }
+ },
+ {
+  "text": "Found at 9.0765, 7.3986 near the camp",
+  "found": [
+   [
+    "9.0765, 7.3986",
+    "PLACE",
+    "pattern",
+    true,
+    "GPS coordinates"
+   ]
+  ],
+  "masked": "Found at [PLACE_1] near the camp",
+  "mapping": {
+   "PLACE_1": "9.0765, 7.3986"
+  }
+ },
+ {
+  "text": "9.0765, 7.3986",
+  "found": [
+   [
+    "9.0765, 7.3986",
+    "PLACE",
+    "pattern",
+    true,
+    "GPS coordinates"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "9.0765, 7.3986"
+  }
+ },
+ {
+  "text": "GPS 12.1700, 6.6600.",
+  "found": [
+   [
+    "12.1700, 6.6600",
+    "PLACE",
+    "pattern",
+    true,
+    "GPS coordinates"
+   ]
+  ],
+  "masked": "GPS [PLACE_1].",
+  "mapping": {
+   "PLACE_1": "12.1700, 6.6600"
+  }
+ },
+ {
+  "text": "12.1700, 6.6600",
+  "found": [
+   [
+    "12.1700, 6.6600",
+    "PLACE",
+    "pattern",
+    true,
+    "GPS coordinates"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "12.1700, 6.6600"
+  }
+ },
+ {
+  "text": "Post to SW1A 1AA today",
+  "found": [
+   [
+    "SW1A 1AA",
+    "PLACE",
+    "pattern",
+    true,
+    "UK postcode"
+   ]
+  ],
+  "masked": "Post to [PLACE_1] today",
+  "mapping": {
+   "PLACE_1": "SW1A 1AA"
+  }
+ },
+ {
+  "text": "SW1A 1AA",
+  "found": [
+   [
+    "SW1A 1AA",
+    "PLACE",
+    "pattern",
+    true,
+    "UK postcode"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "SW1A 1AA"
+  }
+ },
+ {
+  "text": "Car KJA-456AB parked",
+  "found": [
+   [
+    "KJA-456AB",
+    "VEHICLE",
+    "pattern",
+    true,
+    "Vehicle plate"
+   ]
+  ],
+  "masked": "Car [VEHICLE_1] parked",
+  "mapping": {
+   "VEHICLE_1": "KJA-456AB"
+  }
+ },
+ {
+  "text": "See https://facebook.com/hadiza.i for photos",
+  "found": [
+   [
+    "https://facebook.com/hadiza.i",
+    "ONLINE",
+    "pattern",
+    true,
+    "Web link"
+   ]
+  ],
+  "masked": "See [ONLINE_1] for photos",
+  "mapping": {
+   "ONLINE_1": "https://facebook.com/hadiza.i"
+  }
+ },
+ {
+  "text": "Message @hadiza_ib on Instagram",
+  "found": [
+   [
+    "@hadiza_ib",
+    "ONLINE",
+    "pattern",
+    true,
+    "Social media handle"
+   ]
+  ],
+  "masked": "Message [ONLINE_1] on Instagram",
+  "mapping": {
+   "ONLINE_1": "@hadiza_ib"
+  }
+ },
+ {
+  "text": "Logged from 197.210.54.12 yesterday",
+  "found": [
+   [
+    "197.210.54.12",
+    "ONLINE",
+    "pattern",
+    true,
+    "IP address"
+   ]
+  ],
+  "masked": "Logged from [ONLINE_1] yesterday",
+  "mapping": {
+   "ONLINE_1": "197.210.54.12"
+  }
+ },
+ {
+  "text": "Phone IMEI 356938035643809 lost",
+  "found": [
+   [
+    "356938035643809",
+    "ONLINE",
+    "pattern",
+    true,
+    "Phone IMEI"
+   ]
+  ],
+  "masked": "Phone IMEI [ONLINE_1] lost",
+  "mapping": {
+   "ONLINE_1": "356938035643809"
+  }
+ },
+ {
+  "text": "Born on 3rd March 1990",
+  "found": [
+   [
+    "3rd March 1990",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "Born on [DATE_1]",
+  "mapping": {
+   "DATE_1": "3rd March 1990"
+  }
+ },
+ {
+  "text": "3rd March 1990",
+  "found": [
+   [
+    "3rd March 1990",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "[DATE_1]",
+  "mapping": {
+   "DATE_1": "3rd March 1990"
+  }
+ },
+ {
+  "text": "Call +234 803 555 1234 now",
+  "found": [
+   [
+    "+234 803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Call [PHONE_1] now",
+  "mapping": {
+   "PHONE_1": "+234 803 555 1234"
+  }
+ },
+ {
+  "text": "+234 803 555 1234",
+  "found": [
+   [
+    "+234 803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "+234 803 555 1234"
+  }
+ },
+ {
+  "text": "HIV positive",
+  "found": [
+   [
+    "HIV positive",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Health"
+   ]
+  ],
+  "masked": "HIV positive",
+  "mapping": {}
+ },
+ {
+  "text": "Religion or belief",
+  "found": [],
+  "masked": "Religion or belief",
+  "mapping": {}
+ },
+ {
+  "text": "domestic violence",
+  "found": [
+   [
+    "domestic violence",
+    "SENSITIVE",
+    "topic",
+    false,
+    "Violence and abuse"
+   ]
+  ],
+  "masked": "domestic violence",
+  "mapping": {}
+ },
+ {
+  "text": "Violence and abuse",
+  "found": [],
+  "masked": "Violence and abuse",
+  "mapping": {}
+ },
+ {
+  "text": "the only blind woman",
+  "found": [
+   [
+    "the only blind woman",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Only one of a kind"
+   ]
+  ],
+  "masked": "the only blind woman",
+  "mapping": {}
+ },
+ {
+  "text": "the village head",
+  "found": [
+   [
+    "the village head",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Role in the community"
+   ]
+  ],
+  "masked": "the village head",
+  "mapping": {}
+ },
+ {
+  "text": "daughter of the chief imam",
+  "found": [
+   [
+    "daughter of the chief imam",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Related to someone known"
+   ]
+  ],
+  "masked": "daughter of the chief imam",
+  "mapping": {}
+ },
+ {
+  "text": "The only nurse",
+  "found": [
+   [
+    "The only nurse",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Only one of a kind"
+   ]
+  ],
+  "masked": "The only nurse",
+  "mapping": {}
+ },
+ {
+  "text": "Kano Clinic",
+  "found": [
+   [
+    "Kano Clinic",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Kano Clinic",
+  "mapping": {}
+ },
+ {
+  "text": "Only one child came.",
+  "found": [],
+  "masked": "Only one child came.",
+  "mapping": {}
+ },
+ {
+  "text": "DNI 12345678Z en el expediente",
+  "found": [
+   [
+    "12345678Z",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "DNI [ID_1] en el expediente",
+  "mapping": {
+   "ID_1": "12345678Z"
+  }
+ },
+ {
+  "text": "Su NIE es X1234567L.",
+  "found": [
+   [
+    "X1234567L",
+    "ID",
+    "pattern",
+    true,
+    "Spanish DNI or NIE"
+   ]
+  ],
+  "masked": "Su NIE es [ID_1].",
+  "mapping": {
+   "ID_1": "X1234567L"
+  }
+ },
+ {
+  "text": "Numéro 1 85 05 78 006 084 91 sur la carte",
+  "found": [
+   [
+    "1 85 05 78 006 084 91",
+    "ID",
+    "pattern",
+    true,
+    "French social security number"
+   ]
+  ],
+  "masked": "Numéro [ID_1] sur la carte",
+  "mapping": {
+   "ID_1": "1 85 05 78 006 084 91"
+  }
+ },
+ {
+  "text": "1 85 05 78 006 084 91",
+  "found": [
+   [
+    "1 85 05 78 006 084 91",
+    "ID",
+    "pattern",
+    true,
+    "French social security number"
+   ]
+  ],
+  "masked": "[ID_1]",
+  "mapping": {
+   "ID_1": "1 85 05 78 006 084 91"
+  }
+ },
+ {
+  "text": "Codice fiscale RSSMRA85T10A562S allegato",
+  "found": [
+   [
+    "RSSMRA85T10A562S",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Codice fiscale [ID_1] allegato",
+  "mapping": {
+   "ID_1": "RSSMRA85T10A562S"
+  }
+ },
+ {
+  "text": "Personnummer 850709-9805 i ärendet",
+  "found": [
+   [
+    "850709-9805",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Personnummer [ID_1] i ärendet",
+  "mapping": {
+   "ID_1": "850709-9805"
+  }
+ },
+ {
+  "text": "Henkilötunnus 131052-308T on tallessa",
+  "found": [
+   [
+    "131052-308T",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "Henkilötunnus [ID_1] on tallessa",
+  "mapping": {
+   "ID_1": "131052-308T"
+  }
+ },
+ {
+  "text": "PPS 1234567T on the form",
+  "found": [
+   [
+    "1234567T",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "PPS [ID_1] on the form",
+  "mapping": {
+   "ID_1": "1234567T"
+  }
+ },
+ {
+  "text": "CNP 1960823412348 in dosar",
+  "found": [
+   [
+    "1960823412348",
+    "ID",
+    "pattern",
+    true,
+    "Labelled ID"
+   ]
+  ],
+  "masked": "CNP [ID_1] in dosar",
+  "mapping": {
+   "ID_1": "1960823412348"
+  }
+ },
+ {
+  "text": "Rijksregister 85.07.30-033.28 genoteerd",
+  "found": [
+   [
+    "85.07.30-033.28",
+    "ID",
+    "pattern",
+    true,
+    "Belgian national number"
+   ]
+  ],
+  "masked": "Rijksregister [ID_1] genoteerd",
+  "mapping": {
+   "ID_1": "85.07.30-033.28"
+  }
+ },
+ {
+  "text": "Invoice to DE123456789 last week",
+  "found": [
+   [
+    "DE123456789",
+    "ID",
+    "pattern",
+    true,
+    "EU VAT number"
+   ]
+  ],
+  "masked": "Invoice to [ID_1] last week",
+  "mapping": {
+   "ID_1": "DE123456789"
+  }
+ },
+ {
+  "text": "Donation from 0x52908400098527886E0F7030069857D2E4169EE7 received",
+  "found": [
+   [
+    "0x52908400098527886E0F7030069857D2E4169EE7",
+    "ONLINE",
+    "pattern",
+    true,
+    "Crypto wallet"
+   ]
+  ],
+  "masked": "Donation from [ONLINE_1] received",
+  "mapping": {
+   "ONLINE_1": "0x52908400098527886E0F7030069857D2E4169EE7"
+  }
+ },
+ {
+  "text": "Appelez le 06 12 34 56 78 demain",
+  "found": [
+   [
+    "06 12 34 56 78",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Appelez le [PHONE_1] demain",
+  "mapping": {
+   "PHONE_1": "06 12 34 56 78"
+  }
+ },
+ {
+  "text": "06 12 34 56 78",
+  "found": [
+   [
+    "06 12 34 56 78",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "06 12 34 56 78"
+  }
+ },
+ {
+  "text": "Ring 07700 900123 after six",
+  "found": [
+   [
+    "07700 900123",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Ring [PHONE_1] after six",
+  "mapping": {
+   "PHONE_1": "07700 900123"
+  }
+ },
+ {
+  "text": "07700 900123",
+  "found": [
+   [
+    "07700 900123",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "07700 900123"
+  }
+ },
+ {
+  "text": "Handy 0151 23456789 bitte",
+  "found": [
+   [
+    "0151 23456789",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Handy [PHONE_1] bitte",
+  "mapping": {
+   "PHONE_1": "0151 23456789"
+  }
+ },
+ {
+  "text": "0151 23456789",
+  "found": [
+   [
+    "0151 23456789",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "0151 23456789"
+  }
+ },
+ {
+  "text": "Chiamare 333 1234567 domani",
+  "found": [
+   [
+    "333 1234567",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Chiamare [PHONE_1] domani",
+  "mapping": {
+   "PHONE_1": "333 1234567"
+  }
+ },
+ {
+  "text": "333 1234567",
+  "found": [
+   [
+    "333 1234567",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "333 1234567"
+  }
+ },
+ {
+  "text": "Llamar al 612 345 678 hoy",
+  "found": [
+   [
+    "612 345 678",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Llamar al [PHONE_1] hoy",
+  "mapping": {
+   "PHONE_1": "612 345 678"
+  }
+ },
+ {
+  "text": "612 345 678",
+  "found": [
+   [
+    "612 345 678",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "[PHONE_1]",
+  "mapping": {
+   "PHONE_1": "612 345 678"
+  }
+ },
+ {
+  "text": "Adresse: 10115 Berlin",
+  "found": [
+   [
+    "10115",
+    "PLACE",
+    "pattern",
+    true,
+    "Postcode"
+   ]
+  ],
+  "masked": "Adresse: [PLACE_1] Berlin",
+  "mapping": {
+   "PLACE_1": "10115"
+  }
+ },
+ {
+  "text": "Post to D02 X285 Dublin",
+  "found": [
+   [
+    "D02 X285",
+    "PLACE",
+    "pattern",
+    true,
+    "Irish Eircode"
+   ]
+  ],
+  "masked": "Post to [PLACE_1] Dublin",
+  "mapping": {
+   "PLACE_1": "D02 X285"
+  }
+ },
+ {
+  "text": "D02 X285",
+  "found": [
+   [
+    "D02 X285",
+    "PLACE",
+    "pattern",
+    true,
+    "Irish Eircode"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "D02 X285"
+  }
+ },
+ {
+  "text": "Wohnt in der Hauptstraße 12 seit Mai",
+  "found": [
+   [
+    "Hauptstraße 12",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "Wohnt in der [PLACE_1] seit Mai",
+  "mapping": {
+   "PLACE_1": "Hauptstraße 12"
+  }
+ },
+ {
+  "text": "Hauptstraße 12",
+  "found": [
+   [
+    "Hauptstraße 12",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "Hauptstraße 12"
+  }
+ },
+ {
+  "text": "Elle habite 12 rue de Rivoli à Paris",
+  "found": [
+   [
+    "12 rue de Rivoli",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "Elle habite [PLACE_1] à Paris",
+  "mapping": {
+   "PLACE_1": "12 rue de Rivoli"
+  }
+ },
+ {
+  "text": "12 rue de Rivoli",
+  "found": [
+   [
+    "12 rue de Rivoli",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "12 rue de Rivoli"
+  }
+ },
+ {
+  "text": "Abita in Via Roma 10 a Milano",
+  "found": [
+   [
+    "Via Roma 10",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "Abita in [PLACE_1] a Milano",
+  "mapping": {
+   "PLACE_1": "Via Roma 10"
+  }
+ },
+ {
+  "text": "Via Roma 10",
+  "found": [
+   [
+    "Via Roma 10",
+    "PLACE",
+    "pattern",
+    true,
+    "Street address"
+   ]
+  ],
+  "masked": "[PLACE_1]",
+  "mapping": {
+   "PLACE_1": "Via Roma 10"
+  }
+ },
+ {
+  "text": "Geboren am 12. März 2024 in Köln",
+  "found": [
+   [
+    "12. März 2024",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "Geboren am [DATE_1] in Köln",
+  "mapping": {
+   "DATE_1": "12. März 2024"
+  }
+ },
+ {
+  "text": "12. März 2024",
+  "found": [
+   [
+    "12. März 2024",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "[DATE_1]",
+  "mapping": {
+   "DATE_1": "12. März 2024"
+  }
+ },
+ {
+  "text": "Nació el 3 de mayo de 1990",
+  "found": [
+   [
+    "3 de mayo de 1990",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "Nació el [DATE_1]",
+  "mapping": {
+   "DATE_1": "3 de mayo de 1990"
+  }
+ },
+ {
+  "text": "3 de mayo de 1990",
+  "found": [
+   [
+    "3 de mayo de 1990",
+    "DATE",
+    "pattern",
+    true,
+    "Date"
+   ]
+  ],
+  "masked": "[DATE_1]",
+  "mapping": {
+   "DATE_1": "3 de mayo de 1990"
+  }
+ },
+ {
+  "text": "Voiture AB-123-CD garée",
+  "found": [
+   [
+    "AB-123-CD",
+    "VEHICLE",
+    "pattern",
+    true,
+    "Vehicle plate"
+   ]
+  ],
+  "masked": "Voiture [VEHICLE_1] garée",
+  "mapping": {
+   "VEHICLE_1": "AB-123-CD"
+  }
+ },
+ {
+  "text": "Coche 1234 BCD aparcado",
+  "found": [
+   [
+    "1234 BCD",
+    "VEHICLE",
+    "pattern",
+    true,
+    "Vehicle plate"
+   ]
+  ],
+  "masked": "Coche [VEHICLE_1] aparcado",
+  "mapping": {
+   "VEHICLE_1": "1234 BCD"
+  }
+ },
+ {
+  "text": "1234 BCD",
+  "found": [
+   [
+    "1234 BCD",
+    "VEHICLE",
+    "pattern",
+    true,
+    "Vehicle plate"
+   ]
+  ],
+  "masked": "[VEHICLE_1]",
+  "mapping": {
+   "VEHICLE_1": "1234 BCD"
+  }
+ },
+ {
+  "text": "She is aged 34. Her son, a 7-year-old, and her mother (82 años) came too. She is 34.",
+  "found": [
+   [
+    "aged 34",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Age"
+   ],
+   [
+    "7-year-old",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Age"
+   ],
+   [
+    "82 años",
+    "DESCRIPTION",
+    "clue",
+    false,
+    "Age"
+   ]
+  ],
+  "masked": "She is aged 34. Her son, a 7-year-old, and her mother (82 años) came too. She is 34.",
+  "mapping": {}
+ },
+ {
+  "text": "Mrs Hadiza Ibrahim (0803 555 1234) needs clean water.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    true,
+    "Name after a title"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Mrs [PERSON_1] ([PHONE_1]) needs clean water.",
+  "mapping": {
+   "PERSON_1": "Hadiza Ibrahim",
+   "PHONE_1": "0803 555 1234"
+  }
+ },
+ {
+  "text": "Call [PERSON_1] on [PHONE_1] about water.",
+  "found": [],
+  "masked": "Call [PERSON_1] on [PHONE_1] about water.",
+  "mapping": {}
+ },
+ {
+  "text": "System shortcuts on Linux run `encryptra --hide` or `--restore`; files still open as before.",
+  "found": [],
+  "masked": "System shortcuts on Linux run `encryptra --hide` or `--restore`; files still open as before.",
+  "mapping": {}
+ },
+ {
+  "text": "system shortcuts exist on Windows and macOS",
+  "found": [],
+  "masked": "system shortcuts exist on Windows and macOS",
+  "mapping": {}
+ },
+ {
+  "text": "Copy Safe Version",
+  "found": [
+   [
+    "Copy Safe Version",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Copy Safe Version",
+  "mapping": {}
+ },
+ {
+  "text": "stay visible",
+  "found": [],
+  "masked": "stay visible",
+  "mapping": {}
+ },
+ {
+  "text": "Call Hadiza Ibrahim on 0803 555 1234 about water.",
+  "found": [
+   [
+    "Hadiza Ibrahim",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ],
+   [
+    "0803 555 1234",
+    "PHONE",
+    "pattern",
+    true,
+    "Phone number"
+   ]
+  ],
+  "masked": "Call Hadiza Ibrahim on [PHONE_1] about water.",
+  "mapping": {
+   "PHONE_1": "0803 555 1234"
+  }
+ },
+ {
+  "text": "wrong password!",
+  "found": [],
+  "masked": "wrong password!",
+  "mapping": {}
+ },
+ {
+  "text": "presses keys through the Windows input queue",
+  "found": [],
+  "masked": "presses keys through the Windows input queue",
+  "mapping": {}
+ },
+ {
+  "text": "Hide Details",
+  "found": [
+   [
+    "Hide Details",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Hide Details",
+  "mapping": {}
+ },
+ {
+  "text": "not set up",
+  "found": [],
+  "masked": "not set up",
+  "mapping": {}
+ },
+ {
+  "text": "Nothing has been copied",
+  "found": [],
+  "masked": "Nothing has been copied",
+  "mapping": {}
+ },
+ {
+  "text": "already uses",
+  "found": [],
+  "masked": "already uses",
+  "mapping": {}
+ },
+ {
+  "text": "Restore Details",
+  "found": [
+   [
+    "Restore Details",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Restore Details",
+  "mapping": {}
+ },
+ {
+  "text": "Protect Files",
+  "found": [
+   [
+    "Protect Files",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Protect Files",
+  "mapping": {}
+ },
+ {
+  "text": "Safe Photos",
+  "found": [
+   [
+    "Safe Photos",
+    "PERSON",
+    "suggested",
+    false,
+    "Possible name"
+   ]
+  ],
+  "masked": "Safe Photos",
+  "mapping": {}
+ }
+]
