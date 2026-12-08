@@ -4,7 +4,17 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QAction, QFont, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap
-from PySide6.QtWidgets import QApplication, QLabel, QLineEdit, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QFrame,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..core.vault import MIN_PASSWORD, Vault, VaultError, WrongPassword
 from .common import APP_NAME, TAGLINE, error_label, hint, primary
@@ -34,7 +44,14 @@ class LockScreen(QWidget):
     def __init__(self, vault: Vault, parent=None):
         super().__init__(parent)
         self.vault = vault
-        outer = QVBoxLayout(self)
+        # Scrolls on a short window, so the password warning is never cut off.
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        QVBoxLayout(self).addWidget(scroll)
+        page = QWidget()
+        scroll.setWidget(page)
+        outer = QVBoxLayout(page)
         outer.setAlignment(Qt.AlignmentFlag.AlignCenter)
         card = QWidget()
         card.setFixedWidth(440)
@@ -70,6 +87,8 @@ class LockScreen(QWidget):
         self.error = error_label()
         self.button = primary(QPushButton())
         self.note = hint("")
+        self.forgot = QLabel('<a href="#">Forgot your password? Start again</a>')
+        self.forgot.linkActivated.connect(self.start_again)
         self.warning = QLabel(
             "<b>Save this password somewhere safe before you continue.</b> Use a password manager, or write it "
             "down and keep it locked away. It cannot be reset or recovered: the app works fully offline, so there "
@@ -77,7 +96,8 @@ class LockScreen(QWidget):
             "can never be opened again. You can change it later in Settings, but only by entering this one.")
         self.warning.setTextFormat(Qt.TextFormat.RichText)
         self.warning.setWordWrap(True)
-        self.warning.setStyleSheet("border: 1px solid palette(mid); border-radius: 6px; padding: 8px;")
+        red = "#ff8a80" if self.palette().color(QPalette.ColorRole.Window).lightness() < 128 else "#b3261e"  # error red
+        self.warning.setStyleSheet(f"color: {red}; border: 2px solid {red}; border-radius: 6px; padding: 8px;")
 
         lay.addWidget(self.title)
         lay.addWidget(self.body)
@@ -88,7 +108,11 @@ class LockScreen(QWidget):
         lay.addWidget(self.button, 0, Qt.AlignmentFlag.AlignRight)
         lay.addSpacing(10)
         lay.addWidget(self.note)
+        lay.addWidget(self.forgot)
         outer.addWidget(card)
+        # Layouts ignore wrapped text's height, so the warning would be squeezed instead of the page scrolling.
+        m = lay.contentsMargins()
+        self.warning.setMinimumHeight(self.warning.heightForWidth(card.width() - m.left() - m.right()))
 
         self.button.clicked.connect(self.submit)
         self.password.returnPressed.connect(self.submit)
@@ -105,6 +129,7 @@ class LockScreen(QWidget):
         self.confirm.setVisible(first)
         self.confirm_label.setVisible(first)
         self.warning.setVisible(first)
+        self.forgot.setVisible(not first)
         self.button.setText("Create Password" if first else "Unlock")
         self.note.setText(
             f"Use at least {MIN_PASSWORD} characters. A short sentence is easy to remember and hard to guess."
@@ -121,6 +146,19 @@ class LockScreen(QWidget):
         self.confirm.setEchoMode(mode)
         self.show_action.setIcon(self._eyes[shown])
         self.show_action.setText("Hide password" if shown else "Show password")
+
+    def start_again(self) -> None:
+        """A forgotten password cannot be recovered, so the only way on is a new, empty key store."""
+        typed, ok = QInputDialog.getText(
+            self, "Start Again",
+            "This deletes your keys for good. Every file you protected and every text you hid can never be "
+            "opened or restored again, even if you remember the password later.\n\n"
+            "Type START AGAIN to delete everything and create a new password.")
+        if not ok or typed.strip().upper() != "START AGAIN":
+            return
+        for path in (self.vault.path, self.vault.path.with_suffix(".previous")):
+            path.unlink(missing_ok=True)
+        self.reset()
 
     def submit(self) -> None:
         password = self.password.text()

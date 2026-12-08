@@ -165,3 +165,43 @@ def test_new_password_can_be_shown_and_warns_it_cannot_be_reset(tmp_path: Path):
     screen.reset()
     assert screen.warning.isHidden()   # the unlock screen does not repeat it
 
+
+
+def test_selecting_text_brings_the_hide_button(tmp_path: Path, monkeypatch):
+    from PySide6.QtGui import QTextCursor
+    from PySide6.QtWidgets import QMenu
+    page = _page(tmp_path)
+    page.resize(900, 600)
+    page.show()
+    page.editor.setPlainText("Spoke to kemi about the rent.")
+    page.refresh()
+    assert page.float_btn.isHidden()
+
+    cur = page.editor.textCursor()
+    cur.setPosition(9)
+    cur.setPosition(13, QTextCursor.MoveMode.KeepAnchor)   # "kemi"
+    page.editor.setTextCursor(cur)
+    assert page.float_btn.isVisible()
+
+    class FirstChoice(QMenu):   # picks the first kind, Person, instead of waiting for a click
+        def exec(self, *a):
+            return self.actions()[0]
+    monkeypatch.setattr(hide_page, "QMenu", FirstChoice)
+    page.float_btn.click()
+    assert "kemi" not in page.safe_text() and page.float_btn.isHidden()
+
+
+def test_staff_are_told_to_keep_the_codes(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda parent, title, start, filt: (start, "")))
+    page = _page(tmp_path)
+    page.editor.setPlainText("Mrs Hadiza Ibrahim called on 0803 555 1234.")
+    page.refresh()
+    page.copy_safe()
+    assert hide_page.KEEP_NOTE in page.count_label.text()
+
+    csv_file = tmp_path / "people.csv"
+    csv_file.write_text("Full Name,Notes\nHadiza Ibrahim,needs water\n", encoding="utf-8")
+    monkeypatch.setattr(hide_page.ColumnsDialog, "exec", lambda self: QDialog.DialogCode.Accepted)
+    page.open_path(csv_file)
+    page.save_safe()
+    assert hide_page.ASK_AI in page.count_label.text()

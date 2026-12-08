@@ -19,10 +19,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ..core.masking import KINDS, Session, _norm, apply, restore
+from ..core.masking import KINDS, Session, _norm, apply, restore, with_note
 from ..core.vault import KIND_MASK, Vault, VaultError, WrongPassword
 from .common import SECRET_CLEAR_SECONDS, copy_secret, error_label, hint, primary
-from .hide_page import MAX_OPEN_MB, settings_detector
+from .hide_page import KEEP_NOTE, MAX_OPEN_MB, settings_detector
 
 HIDE, RESTORE = "hide", "restore"
 
@@ -280,9 +280,10 @@ class QuickPopup(QWidget):
             label = "Quick hide: " + " ".join(safe.split()[:6])   # safe words only: shown on screen and in file names
             self.vault.add(KIND_MASK, label, mapping=session.mapping)
             # Replaces the real text on the clipboard, so it is not pasted anywhere by mistake.
-            QGuiApplication.clipboard().setText(safe)
+            QGuiApplication.clipboard().setText(with_note(safe))
             self.saved.emit()
-            self.status.setText("Safe version copied. Paste it into your AI tool.")
+            self.status.setText("Safe version copied. Paste it into your AI tool."
+                                + (KEEP_NOTE if session.mapping else ""))
         else:
             copy_secret(self.result.toPlainText())
             self.status.setText(f"Copied. It is removed from the clipboard after {SECRET_CLEAR_SECONDS} seconds.")
