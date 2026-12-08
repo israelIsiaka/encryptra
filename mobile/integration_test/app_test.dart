@@ -11,6 +11,7 @@ import 'package:encryptra/core/filecrypt.dart';
 import 'package:encryptra/core/photos.dart';
 import 'package:encryptra/core/vault.dart';
 import 'package:encryptra/main.dart';
+import 'package:encryptra/ui/open_document.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -30,6 +31,31 @@ Future<void> waitFor(WidgetTester t, Finder f, {int seconds = 90}) async {
   }
   final shown = find.byType(Text).hitTestable().evaluate().map((e) => (e.widget as Text).data).whereType<String>();
   throw TestFailure('Timed out waiting for $f. On screen: ${shown.join(' | ')}');
+}
+
+/// A one-page PDF with [lines] of text, built by hand so the test needs no PDF writer.
+String tinyPdf(List<String> lines) {
+  final text = [for (final (i, l) in lines.indexed) 'BT /F1 14 Tf 72 ${720 - i * 20} Td ($l) Tj ET'].join('\n');
+  final objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '<< /Length ${text.length} >>\nstream\n$text\nendstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  ];
+  final out = StringBuffer('%PDF-1.4\n');
+  final offsets = <int>[];
+  for (final (i, o) in objects.indexed) {
+    offsets.add(out.length);
+    out.write('${i + 1} 0 obj\n$o\nendobj\n');
+  }
+  final xref = out.length;
+  out.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
+  for (final o in offsets) {
+    out.write('${o.toString().padLeft(10, '0')} 00000 n \n');
+  }
+  out.write('trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$xref\n%%EOF\n');
+  return '$out';
 }
 
 Future<void> tab(WidgetTester t, String label) async {
@@ -89,6 +115,7 @@ void main() {
     expect(safe(), isNot(contains('0803')));
     final safeText = safe();
 
+    await t.scrollUntilVisible(find.text('Copy safe version'), 200, scrollable: find.byType(Scrollable).first);
     await t.tap(find.text('Copy safe version'));
     await t.pumpAndSettle();
     expect((await Clipboard.getData(Clipboard.kTextPlain))?.text, safeText);
@@ -108,6 +135,11 @@ void main() {
     await t.enterText(visibleField(), 'A reply with no codes at all.');
     await t.pump();
     expect(find.text('No codes from your hidden notes were found in this reply.'), findsOneWidget);
+
+    // ---- Open a file: the PDF engine loads on this phone and reads what the desktop reads
+    expect(find.text('Open a Word, PDF, Excel, CSV or text file'), findsOneWidget);
+    final pdf = File('${dir.path}/reply.pdf')..writeAsStringSync(tinyPdf(['Please call Hadiza Ibrahim on', '0803 555 1234 today.']));
+    expect(await readPdf(pdf.path, 'reply.pdf'), 'Please call Hadiza Ibrahim on\n0803 555 1234 today.');
 
     // ---- Files: the screen, then the encrypt/open steps behind the system file picker
     await tab(t, 'Files');

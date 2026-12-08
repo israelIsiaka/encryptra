@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../core/masking.dart';
 import '../core/vault.dart';
 import 'common.dart';
+import 'open_document.dart';
 
 /// Paste the AI's reply; the codes are filled back in from the note they came from.
 class RestoreScreen extends StatefulWidget {
@@ -19,6 +20,11 @@ class _RestoreScreenState extends State<RestoreScreen> {
   Future<void> _paste() async {
     final clip = await Clipboard.getData(Clipboard.kTextPlain);
     if (clip?.text?.isNotEmpty ?? false) setState(() => _reply.text = clip!.text!);
+  }
+
+  Future<void> _open() async {
+    final doc = await openDocument(context);
+    if (doc != null && mounted) setState(() => _reply.text = doc.text);
   }
 
   @override
@@ -39,7 +45,16 @@ class _RestoreScreenState extends State<RestoreScreen> {
           suffixIcon: IconButton(tooltip: 'Paste', icon: const Icon(Icons.content_paste), onPressed: _paste),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 8),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: _open,
+          icon: const Icon(Icons.file_open_outlined),
+          label: const Text('Open a Word, PDF, Excel, CSV or text file'),
+        ),
+      ),
+      const SizedBox(height: 4),
       if (_reply.text.trim().isNotEmpty && entry == null)
         Text('No codes from your hidden notes were found in this reply.', style: TextStyle(color: cs.onSurfaceVariant)),
       if (entry != null) ...[

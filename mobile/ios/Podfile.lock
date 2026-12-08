@@ -10,6 +10,9 @@ PODS:
     - Flutter
   - integration_test (0.0.1):
     - Flutter
+  - pdfium_flutter (0.4.4):
+    - Flutter
+    - FlutterMacOS
   - share_plus (0.0.1):
     - Flutter
 
@@ -19,6 +22,7 @@ DEPENDENCIES:
   - flutter_secure_storage_darwin (from `.symlinks/plugins/flutter_secure_storage_darwin/darwin`)
   - image_picker_ios (from `.symlinks/plugins/image_picker_ios/ios`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
+  - pdfium_flutter (from `.symlinks/plugins/pdfium_flutter/darwin`)
   - share_plus (from `.symlinks/plugins/share_plus/ios`)
 
 EXTERNAL SOURCES:
@@ -32,6 +36,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/image_picker_ios/ios"
   integration_test:
     :path: ".symlinks/plugins/integration_test/ios"
+  pdfium_flutter:
+    :path: ".symlinks/plugins/pdfium_flutter/darwin"
   share_plus:
     :path: ".symlinks/plugins/share_plus/ios"
 
@@ -41,6 +47,7 @@ SPEC CHECKSUMS:
   flutter_secure_storage_darwin: 46e401699982ee74142909676535e0f6a7321e58
   image_picker_ios: 872ad7b7cb44bf470e7324191b51ee0e26f45cb9
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
+  pdfium_flutter: b4d44e8bf29a21472edacd3c64ba13fc5204c6ea
   share_plus: eccd7beb7cea61271aeed1800e8ccb2b952c0c7f
 
 PODFILE CHECKSUM: 3ba3a73b1b12adcf321a227a745625fe0888cc82

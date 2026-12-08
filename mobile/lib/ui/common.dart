@@ -24,6 +24,7 @@ ThemeData theme(Brightness b) {
   return ThemeData(
     colorScheme: scheme,
     useMaterial3: true,
+    fontFamily: 'Inter', // bundled, so both phones show the same letters (SF is not allowed on Android)
     inputDecorationTheme: const InputDecorationTheme(border: OutlineInputBorder()),
   );
 }

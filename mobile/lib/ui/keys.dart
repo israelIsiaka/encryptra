@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -22,27 +23,53 @@ class _KeysScreenState extends State<KeysScreen> {
 
   static const _what = {kindFile: 'File key', kindPdf: 'PDF password', kindMask: 'Hidden details'};
 
+  /// A key someone gave you: a .encryptrakey file from the computer app, or a pasted key line.
   Future<void> _addKey() async {
     final c = TextEditingController();
-    final line = await showDialog<String>(
+    final fromFile = Object();
+    final answer = await showDialog<Object>(
       context: context,
       builder: (d) => AlertDialog(
         title: const Text('Add a key'),
-        content: TextField(controller: c, autofocus: true, maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Key line starting with ENCRYPTRA1')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pop(d, fromFile),
+            icon: const Icon(Icons.file_open_outlined),
+            label: const Text('Choose a .encryptrakey file'),
+          ),
+          const SizedBox(height: 16),
+          TextField(controller: c, maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Or paste a key', hintText: 'ENCRYPTRA1:…')),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(d, c.text), child: const Text('Add')),
         ],
       ),
     );
-    if (line == null || !mounted) return;
+    if (answer == null || !mounted) return;
+    var line = '$answer', label = 'Added key';
+    if (identical(answer, fromFile)) {
+      final picked = await pickFile();
+      if (picked == null) return;
+      final (file, name) = picked;
+      try {
+        line = file.readAsStringSync();
+        label = name.replaceFirst(RegExp(r'\.encryptrakey$', caseSensitive: false), ''); // the desktop names it after the file
+      } on Object {
+        if (mounted) toast(context, '$name is not a key file.');
+        return;
+      } finally {
+        await FilePicker.clearTemporaryFiles(); // a key in plain text: no copy stays behind
+      }
+      if (!mounted) return;
+    }
     try {
       final (id, key) = parseKey(line);
       if (widget.vault.get(id) != null) return toast(context, 'This key is already on the phone.');
-      widget.vault.add(kindFile, 'Added key', id: id, secret: base64.encode(key));
+      widget.vault.add(kindFile, label, id: id, secret: base64.encode(key));
       setState(() {});
-      toast(context, 'Key added. Files locked with it now open on this phone.');
+      toast(context, 'Key for $label added. Files locked with it now open on this phone.');
     } on FormatException catch (e) {
       toast(context, e.message);
     }

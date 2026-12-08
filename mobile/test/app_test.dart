@@ -37,6 +37,7 @@ void main() {
     await tester.tap(find.text('Find details'));
     await tester.pumpAndSettle();
     expect(find.text('0803 555 1234'), findsOneWidget); // listed for review
+    await tester.scrollUntilVisible(find.byType(SelectableText), 200, scrollable: find.byType(Scrollable).first);
     final safe = tester.widget<SelectableText>(find.byType(SelectableText)).data!;
     expect(safe, contains('[PERSON_1]'));
     expect(safe, isNot(contains('0803')));
