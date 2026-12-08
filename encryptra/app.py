@@ -516,43 +516,10 @@ def report_unexpected_error(exc_type, exc, tb) -> None:
                              "Your saved keys are not affected. If this keeps happening, restart the app.")
 
 
-OLD_ORGANIZATION = "Startbench"   # versions up to 0.6.1 kept everything under this name
-
-
-def move_old_data(old: Path, new: Path) -> Path:
-    """Move the keys folder of an older version to its new place, and return the folder to use.
-    Anything unexpected keeps the old folder in use, so keys are never lost or left behind."""
-    if not old.is_dir() or (new / "keys.vault").exists():
-        return new
-    try:
-        if new.exists():
-            new.rmdir()                     # only if empty: never mix two folders of keys
-        new.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(old, new)                # a rename: all or nothing
-    except OSError:
-        return old
-    try:
-        old.parent.rmdir()                  # the empty "Startbench" folder
-    except OSError:
-        pass
-    return new
-
-
-def move_old_preferences() -> None:
-    """Carry over shortcuts and tour choices saved under the old organisation name."""
-    new, old = QSettings(), QSettings(OLD_ORGANIZATION, STORAGE_NAME)
-    if new.allKeys() or not old.allKeys():
-        return
-    for key in old.allKeys():
-        new.setValue(key, old.value(key))
-    new.sync()
-    old.clear()
-
-
 def vault_path() -> Path:
     # Qt's folder is <root>/<organisation>/<app>; the keys live in <root>/Encryptra.
     root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)).parent.parent
-    return move_old_data(root / OLD_ORGANIZATION / STORAGE_NAME, root / STORAGE_NAME) / "keys.vault"
+    return root / STORAGE_NAME / "keys.vault"
 
 
 def main() -> int:
@@ -577,7 +544,6 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     app.setStyleSheet(STYLE)
 
-    move_old_preferences()
     window = MainWindow(Vault(vault_path()))
     app.window = window
     app.installEventFilter(ActivityWatcher(window))

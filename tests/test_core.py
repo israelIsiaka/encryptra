@@ -36,8 +36,8 @@ def test_names_at_sentence_start_are_suggested():
 
 
 def test_never_hide_list_wins():
-    det = masking.Detector({"Startbench": "OTHER"}, never=["Startbench"])
-    assert det.find("Startbench helps") == []
+    det = masking.Detector({"Encryptra": "OTHER"}, never=["Encryptra"])
+    assert det.find("Encryptra helps") == []
 
 
 def test_same_value_same_token():

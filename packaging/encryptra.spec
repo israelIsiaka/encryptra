@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(SPECPATH).parent
 NAME = "Encryptra"
 VERSION = re.search(r'"(.+)"', (ROOT / "encryptra" / "__init__.py").read_text()).group(1)
-BUNDLE_ID = "org.startbench.encryptra"
+BUNDLE_ID = "com.getencryptra.encryptra"
 
 a = Analysis(
     [str(ROOT / "run.py")],
