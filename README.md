@@ -12,8 +12,8 @@ Everything happens on the staff member's computer. There is no server, no accoun
 
 | Section | What staff do |
 |---|---|
-| **Hide Details** | Paste a case note, or open a Word, Excel, CSV or text file. Personal details and protected topics (see the list below) are found and listed for review. Untick anything that is safe, select anything missed, then copy the safe version, or save it as a Word, Excel, CSV or text file (the same type as the original) to upload to any AI tool. |
-| **Restore Details** | Paste the AI's reply. Codes such as `[PERSON_1]` are replaced with the real details again. Works days later, because the codes are kept in the key vault. |
+| **Hide Details** | Paste a case note, or open a Word, PDF, Excel, CSV or text file. Personal details and protected topics (see the list below) are found and listed for review. Untick anything that is safe, select anything missed, then copy the safe version, or save it as a Word, PDF, Excel, CSV or text file (the same type as the original) to upload to any AI tool. A safe PDF is a new file, so the original's metadata, attachments and form fields are not carried over. |
+| **Restore Details** | Paste the AI's reply, or open it as a file of any type Hide Details opens. Codes such as `[PERSON_1]` are replaced with the real details again. Works days later, because the codes are kept in the key vault. |
 | **Protect Files** | Drop any file to encrypt it (`.encryptra`), or lock a PDF with a password that opens in any PDF reader. Drop a protected file to open it again. Every file gets its own key. |
 | **Safe Photos** | Open a photo to remove the hidden details phones record, such as the GPS location, camera and date. Drag across faces, name tags or signs to blur them, then save a safe copy. |
 | **Shortcuts in other apps** | Copy text in Word, email or a browser and press the Hide shortcut. A small window shows the copied text. **Hide Details** replaces what was found with codes, leaving possible names unticked for staff to check, and **Copy Safe Version** copies the result. Copy the AI's reply and press the Restore shortcut to fill the real details back in. Each person picks their own keys after creating their master password, or later in **Settings › Shortcuts**. On Linux, add two system keyboard shortcuts that run `encryptra --hide` and `encryptra --restore`. **Settings › Shortcuts** shows the exact commands. |
@@ -157,7 +157,8 @@ docs/          the website (getencryptra.com), served by GitHub Pages
 
 - Protected-topic lists are in English, with Nigerian terms. Add local-language words to **Always hide** in Settings.
 - Name detection is rule-based. It does not use a machine-learning model, which would add several hundred MB to the download. The NGO's own records and staff review cover most of the gap.
-- Restore works on pasted text and on `.txt` and `.docx` files. Word formatting is not kept in safe copies, by design.
+- Word and PDF formatting is not kept in safe or restored copies, by design. Only the text is.
+- Scanned PDFs, which are pictures of pages, are refused because the app has no text recognition (OCR). PDFs locked with a password must be saved without the password first.
 - Copying text puts it on the clipboard before the app sees it, so Windows clipboard history (Win+V) and Apple's Universal Clipboard may keep the original. Turn both off on shared computers.
 - Shortcut letters follow their position on a US keyboard. On AZERTY or QWERTZ keyboards a shortcut may use a different letter from the one shown.
 - Unsigned builds show a security warning on first launch. Code signing costs about USD 100 to 300 a year on Windows and USD 99 a year for Apple.
