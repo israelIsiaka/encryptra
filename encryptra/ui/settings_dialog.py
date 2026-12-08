@@ -33,7 +33,8 @@ from ..core.masking import KINDS, PATTERN_KINDS
 from ..core.vault import Vault, VaultError, WrongPassword
 from .common import hint
 
-PLURAL = {"PLACE": "Addresses and locations", "ID": "ID numbers", "ACCOUNT": "Bank accounts",
+PLURAL = {"PLACE": "Addresses and locations", "REGION": "Countries, states and regions",
+          "ID": "ID numbers", "ACCOUNT": "Bank accounts",
           "CARD": "Payment cards", "VEHICLE": "Vehicle plates", "ONLINE": "Links, handles and IP addresses",
           "SENSITIVE": "Protected topics", "DESCRIPTION": "Descriptions that point to one person"}
 

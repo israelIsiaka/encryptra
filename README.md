@@ -42,6 +42,7 @@ The app looks for every category of personal data that can be recognised in text
 | **Bank and payment details** | Nigerian bank accounts (NUBAN), IBANs, payment card numbers | IBANs must pass the mod-97 check, and card numbers the Luhn check |
 | **Dates** | Dates in any common format, including dates of birth, and dates written in French, German, Spanish, Italian, Dutch, Portuguese and Polish ("12. März 2024", "3 de mayo de 1990") | Pattern |
 | **Addresses and locations** | Street addresses ("No. 12 Adeola Odeku Street", "Hauptstraße 12", "12 rue de Rivoli", "Via Roma 10", "Calle Mayor 5"), GPS coordinates, UK postcodes, US ZIP codes, European postcodes followed by a town ("10115 Berlin", "1012 AB Amsterdam", "00-950 Warszawa"), Irish Eircodes, plus codes, and places from the NGO's records (camps, shelters, villages) | Pattern and your records. A European street address needs a house number |
+| **Countries, states and regions** | Every country, and every state, province, region and county in the world (ISO 3166, about 5,000 names), including Nigeria's 36 states, the FCT and the 6 geopolitical zones, and UK councils | Listed for staff to decide, not ticked: on their own they rarely point to one person, and the AI often needs them. Names that are also ordinary words or first names (Delta, Plateau, Georgia) count only next to a word like State or Zone, or after "from" or "in" |
 | **Vehicle plates** | Nigerian, French and Italian (AB-123-CD), Spanish (1234 BCD), German (B-AB 1234) and UK (AB12 CDE) number plates | Pattern |
 | **Online identifiers** | Web links, social media handles, IP addresses, phone IMEIs, device MAC addresses, Bitcoin and Ethereum wallet addresses | IP addresses must be valid |
 
@@ -92,7 +93,7 @@ Tested on 50 made-up case notes containing 142 personal details, each marked by 
 
 | | Precision | Recall | F1 | F2 |
 |---|---|---|---|---|
-| **Highlighted for review** (ticked or not) | 94% (88–97%) | 78% (71–84%) | 0.85 | 0.81 |
+| **Highlighted for review** (ticked or not) | 95% (89–98%) | 78% (71–84%) | 0.86 | 0.81 |
 | **Hidden with no changes by staff** (ticked) | 100% (95–100%) | 51% (43–59%) | 0.68 | 0.57 |
 
 - **Precision** is the share of highlights that really are personal details.

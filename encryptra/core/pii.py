@@ -25,6 +25,7 @@ from dataclasses import dataclass
 KINDS = {
     "PERSON": "Person",
     "PLACE": "Place or address",
+    "REGION": "Country, state or region",
     "PHONE": "Phone",
     "EMAIL": "Email",
     "ID": "ID number",
@@ -39,8 +40,8 @@ KINDS = {
 }
 
 # Pattern groups staff can switch on or off in Settings, by kind.
-PATTERN_KINDS = ("PHONE", "EMAIL", "ID", "ACCOUNT", "CARD", "DATE", "PLACE", "VEHICLE", "ONLINE", "SENSITIVE",
-                 "DESCRIPTION")
+PATTERN_KINDS = ("PHONE", "EMAIL", "ID", "ACCOUNT", "CARD", "DATE", "PLACE", "REGION", "VEHICLE", "ONLINE",
+                 "SENSITIVE", "DESCRIPTION")
 
 
 def _luhn(value: str) -> bool:
@@ -395,6 +396,44 @@ def find_clues(text: str):
             value = _CLUE_TAIL.sub("", m.group(0))
             if len(value.split()) >= fewest:
                 yield m.start(), m.start() + len(value), value, label
+
+
+# Words after a place name that make it clearly a place ("Delta State", "Plateau Zone").
+_AREA_WORDS = {"State", "Region", "Province", "County", "District", "Department", "Governorate", "Prefecture",
+               "Territory", "Zone", "Council", "Municipality", "Oblast", "Canton", "Emirate", "Parish", "Division",
+               "LGA", "Borough", "Island", "Islands"}
+_PLACE_WORD = re.compile(r"[^\W\d_][\w'’.\-]*")
+
+
+def find_regions(text: str):
+    """Yield (start, end, text, label) for countries, states and regions anywhere in the world.
+    Names must be capitalised as usual. Names that are also ordinary words or first names ("Delta",
+    "Georgia") count only before a word like "State" or after "from" or "in"."""
+    from .places import PLACES, RISKY  # 5,000 names: loaded on first use
+    words = list(_PLACE_WORD.finditer(text))
+    i = 0
+    while i < len(words):
+        if not words[i].group(0)[0].isupper():
+            i += 1
+            continue
+        for j in range(min(len(words), i + 8), i, -1):   # longest name first
+            if any(text[words[k].end():words[k + 1].start()] not in (" ", "-") for k in range(i, j - 1)):
+                continue                                  # a name never runs across punctuation or a new line
+            name = text[words[i].start():words[j - 1].end()].rstrip(".")
+            if name not in PLACES:
+                continue
+            end = words[i].start() + len(name)
+            nxt = words[j].group(0).rstrip(".") if j < len(words) and text[end:words[j].start()] == " " else ""
+            nxt = nxt if nxt in _AREA_WORDS else nxt.capitalize()   # "Delta state", "North East zone"
+            before = words[i - 1].group(0).casefold() if i else ""
+            if name in RISKY and nxt not in _AREA_WORDS and before not in ("from", "in"):
+                continue
+            if nxt in _AREA_WORDS:
+                end = words[j].end() - (words[j].group(0).endswith("."))
+            yield words[i].start(), end, text[words[i].start():end], PLACES[name]
+            i = j - 1
+            break
+        i += 1
 
 
 def find_patterns(text: str, enabled: set[str]):

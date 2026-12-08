@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from .pii import _LO, _UP, KINDS, PATTERN_KINDS, find_clues, find_patterns, find_sensitive
+from .pii import _LO, _UP, KINDS, PATTERN_KINDS, find_clues, find_patterns, find_regions, find_sensitive
 
 # Source decides who wins when two detections overlap, and what is ticked by default.
 SOURCE_KNOWN = "known"          # from the NGO's own records or always-hide list
@@ -18,9 +18,10 @@ SOURCE_MANUAL = "manual"        # staff selected it by hand
 SOURCE_SUGGESTED = "suggested"  # looks like a name; staff must confirm
 SOURCE_CLUE = "clue"            # description that may point to one person; staff decide
 SOURCE_TOPIC = "topic"          # protected topic such as health or religion; staff decide
+SOURCE_AREA = "area"            # country, state or region: rarely points to one person; staff decide
 # A clue beats a topic inside it ("the only blind woman" over "blind"): hiding the clue hides both.
 _PRIORITY = {SOURCE_MANUAL: 0, SOURCE_KNOWN: 1, SOURCE_PATTERN: 2, SOURCE_SUGGESTED: 3, SOURCE_CLUE: 4,
-             SOURCE_TOPIC: 5}
+             SOURCE_TOPIC: 5, SOURCE_AREA: 6}
 
 # One name word, in any European spelling: "Hadiza", "Müller", "Łukasz", "O'Brien", "McDonald", "Jean-Luc".
 _NAME = rf"[{_UP}](?:[{_LO}'’-]|(?:(?<=['’-])|(?<=Mc)|(?<=Mac))[{_UP}])*[{_LO}]"
@@ -184,6 +185,12 @@ class Detector:
             for start, end, value, label in find_clues(text):
                 found.append(Detection(start, end, value, "DESCRIPTION", SOURCE_CLUE, False, label))
 
+        areas = set()
+        if "REGION" in self.patterns:
+            for start, end, value, label in find_regions(text):
+                found.append(Detection(start, end, value, "REGION", SOURCE_AREA, False, label))
+                areas.add((start, end))
+
         if self.suggest_names:
             for rx in (_HONORIFIC, _INTRO):
                 for m in rx.finditer(text):
@@ -195,7 +202,8 @@ class Detector:
                 while words and words[0].casefold() in _LEADING:
                     start = text.index(words[1], start + len(words[0])) if len(words) > 1 else m.end()
                     words = words[1:]
-                if len(words) >= 2 and len(words[0]) >= 3:
+                inside_area = any(a <= start and m.end() <= b for a, b in areas)    # "Lagos State"
+                if len(words) >= 2 and len(words[0]) >= 3 and not inside_area:
                     found.append(Detection(start, m.end(), text[start:m.end()], "PERSON", SOURCE_SUGGESTED, False,
                                            "Possible name"))
             # A common European first name on its own. A full name around it is longer and wins.

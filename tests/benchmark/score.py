@@ -8,8 +8,9 @@ Two settings are scored:
   review  everything highlighted for staff, ticked or not
 
 A labelled detail counts as found only if every letter of it is covered (hidden is hidden, whatever kind
-the app called it). A highlight counts as correct if it touches any labelled detail. Protected topics and
-identifying descriptions are a separate feature (staff decide each one) and are not scored here.
+the app called it). A highlight counts as correct if it touches any labelled detail. Protected topics,
+identifying descriptions, and countries, states and regions are separate features (staff decide each one, and
+the labels below do not treat them as personal details), so they are not scored here.
 Pasted text only: a spreadsheet's own columns of names and places are not used, so names are harder here
 than when a table is opened.
 
@@ -37,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from encryptra.core.masking import Detector  # noqa: E402
 
 NOTES = Path(__file__).with_name("notes.jsonl")
-NOT_SCORED = {"SENSITIVE", "DESCRIPTION"}
+NOT_SCORED = {"SENSITIVE", "DESCRIPTION", "REGION"}
 
 
 def load() -> list[dict]:
