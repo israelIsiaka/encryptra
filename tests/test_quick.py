@@ -83,6 +83,7 @@ def test_quick_hide_copies_the_safe_version_and_keeps_the_codes(vault):
     assert "Hadiza" not in safe and "[PERSON_1]" in safe
     entry = next(e for e in vault.entries if e.kind == KIND_MASK)
     assert entry.mapping["PERSON_1"] == "Hadiza Ibrahim"
+    assert "Hadiza" not in entry.label and "0803" not in entry.label   # the label shows on screen and in file names
     popup.close()
     assert popup.result.toPlainText() == "" and popup.text == ""   # nothing real left behind
 

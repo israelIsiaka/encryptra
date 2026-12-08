@@ -5,6 +5,7 @@ not need this app, only the password.
 
 from __future__ import annotations
 
+import os
 import secrets
 from pathlib import Path
 
@@ -59,6 +60,6 @@ def unlock_pdf(src: Path, out_dir: Path, passwords: list[str]) -> Path:
     writer = PdfWriter(clone_from=reader)
     stem = Path(src).stem.removesuffix(" (locked)")
     out = free_path(Path(out_dir) / f"{stem} (unlocked).pdf")
-    with open(out, "wb") as f:
+    with open(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:   # readable by this user only
         writer.write(f)
     return out
