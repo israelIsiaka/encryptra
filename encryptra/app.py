@@ -360,7 +360,8 @@ class MainWindow(QMainWindow):
                           f"<h3>{APP_NAME}</h3><p>{TAGLINE}</p><p>Version {__version__}</p>"
                           "<p>Hide personal details before using AI tools, and protect files with "
                           "their own keys. Everything happens on this computer.</p>"
-                          "<p>Free for non-profit organisations.<br>Startbench Innovation Hub</p>")
+                          "<p>Free for everyone, including non-profit organisations. Open source under the "
+                          "GNU General Public License v3.<br>© 2026 Israel Isiaka</p>")
 
     def closeEvent(self, event) -> None:
         if self.tray is not None and self.tray.isVisible() and not self.quitting:
@@ -516,14 +517,15 @@ def report_unexpected_error(exc_type, exc, tb) -> None:
 
 
 def vault_path() -> Path:
-    base = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)
-    return Path(base) / "keys.vault"
+    # Qt's folder is <root>/<organisation>/<app>; the keys live in <root>/Encryptra.
+    root = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppDataLocation)).parent.parent
+    return root / STORAGE_NAME / "keys.vault"
 
 
 def main() -> int:
     QApplication.setApplicationName(STORAGE_NAME)
     QApplication.setApplicationDisplayName(APP_NAME)
-    QApplication.setOrganizationName("Startbench")
+    QApplication.setOrganizationName(STORAGE_NAME)
     QApplication.setApplicationVersion(__version__)
     if sys.platform.startswith("linux") and "QT_QPA_PLATFORM" not in os.environ and os.environ.get("DISPLAY"):
         # Wayland stops apps raising their own windows and reading the clipboard from the background,

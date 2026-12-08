@@ -144,3 +144,26 @@ def test_ages_are_listed_for_staff():
     assert found["7-year-old"] == ("DESCRIPTION", False, "Age")
     assert found["82 años"] == ("DESCRIPTION", False, "Age")
     assert "34" not in found
+
+
+def test_countries_states_and_regions_are_listed_for_staff():
+    from encryptra.core.masking import Detector
+    found = {d.text: (d.kind, d.enabled) for d in Detector().find(
+        "She fled from Borno to Lagos State, then Abuja. Her brother lives in Camden, UK, and later Texas.")}
+    for place in ("Borno", "Lagos State", "Abuja", "Camden", "UK", "Texas"):
+        assert found[place] == ("REGION", False), place   # listed, unticked: staff decide
+
+
+def test_place_names_that_are_ordinary_words_need_context():
+    from encryptra.core.masking import Detector
+    kinds = lambda text: [(d.text, d.kind) for d in Detector().find(text)]  # noqa: E731
+    assert all(k != "REGION" for _, k in kinds("The delta and the plateau were dry. Ngozi came early."))
+    assert ("Delta State", "REGION") in kinds("Born in Delta State.")
+    assert ("Rivers", "REGION") in kinds("He came from Rivers.")
+    assert ("North East zone", "REGION") in kinds("North East zone has floods.")
+
+
+def test_a_name_wins_over_a_place():
+    from encryptra.core.masking import Detector
+    found = [(d.text, d.kind) for d in Detector().find("Mrs Georgia Okafor visited Georgia Street.")]
+    assert ("Georgia Okafor", "PERSON") in found

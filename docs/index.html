@@ -143,6 +143,20 @@
   ol { margin:0; padding-left:20px; color:var(--muted); }
   ol li { margin-bottom:10px; } ol b, ol em { color:var(--text); }
   code { background:var(--card2); padding:2px 7px; border-radius:6px; font-size:15px; color:var(--text); }
+  /* Drawn copies of the OS warnings (not screenshots), with the button to press ringed. */
+  .shots { display:flex; flex-wrap:wrap; gap:14px; margin:6px 0 4px; }
+  .shots figure { margin:0; flex:1 1 240px; max-width:340px; }
+  .shots figcaption { font-size:13px; color:var(--muted); margin-top:6px; }
+  .os { border-radius:8px; padding:16px; font:13px/1.45 "Segoe UI", -apple-system, sans-serif; text-align:left; }
+  .os b { color:inherit; font-size:17px; font-weight:600; display:block; margin-bottom:8px; }
+  .os p { margin:0 0 10px; color:inherit; }
+  .os .row { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+  .os .btn { display:inline-block; padding:5px 14px; border:1px solid currentColor; }
+  .os .hit { outline:3px solid var(--neon); outline-offset:3px; border-radius:4px; }
+  .os.win { background:#2263b5; color:#fff; }
+  .os.win .link { text-decoration:underline; }
+  .os.mac { background:#f5f5f7; color:#1d1d1f; font-family:-apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; border:1px solid #d2d2d7; }
+  .os.mac .btn { border:0; background:#fff; border-radius:6px; box-shadow:0 0 0 1px #c7c7cc; }
   .install .btns { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 22px; }
   [role="tabpanel"][hidden] { display:none; }
 
@@ -401,11 +415,11 @@
       <p class="lead">We tested it on 50 made-up case notes with 142 personal details marked by hand.</p>
     </div>
     <div class="facts reveal">
-      <div class="fact"><h3>94% precision</h3><p>Of everything it highlights, 94 in 100 really are personal details.</p></div>
+      <div class="fact"><h3>95% precision</h3><p>Of everything it highlights, 95 in 100 really are personal details.</p></div>
       <div class="fact"><h3>78% recall</h3><p>Of all the personal details in the notes, 78 in 100 are highlighted for you to review.</p></div>
       <div class="fact"><h3>48 of 48 numbers</h3><p>Every phone, email, ID, bank and card number, date, plate and online handle was found.</p></div>
     </div>
-    <p class="fineprint">The details it misses are names and places, mostly first names written without a title. That is why you see every highlight before anything is copied. If you change nothing, it hides 51% of the details and nothing that isn't personal. F1 0.85, F2 0.81. With this many notes, the true recall could be anywhere from 71% to 84%. Names from your own spreadsheets are always hidden, and this test does not count them. <a href="https://github.com/israelIsiaka/encryptra/tree/main/tests/benchmark">See the notes and how we score them</a>.</p>
+    <p class="fineprint">The details it misses are names and places, mostly first names written without a title. That is why you see every highlight before anything is copied. If you change nothing, it hides 51% of the details and nothing that isn't personal. F1 0.86, F2 0.81. With this many notes, the true recall could be anywhere from 71% to 84%. Names from your own spreadsheets are always hidden, and this test does not count them. <a href="https://github.com/israelIsiaka/encryptra/tree/main/tests/benchmark">See the notes and how we score them</a>.</p>
   </div>
 </section>
 
@@ -425,7 +439,27 @@
         <div class="btns"><a class="pill neon" href="https://github.com/israelIsiaka/encryptra/releases/latest/download/Encryptra-Windows-Setup.exe">Download for Windows</a></div>
         <ol>
           <li>Open the downloaded <code>Setup.exe</code> (Windows 10 or 11).</li>
-          <li>If you see <em>Windows protected your PC</em>, click <b>More info</b>, then <b>Run anyway</b>.</li>
+          <li>If you see <em>Windows protected your PC</em>, click <b>More info</b>, then <b>Run anyway</b>.
+            <div class="shots">
+              <figure>
+                <div class="os win" role="img" aria-label="Windows protected your PC warning, with the More info link ringed">
+                  <b>Windows protected your PC</b>
+                  <p>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</p>
+                  <p><span class="link hit">More info</span></p>
+                  <div class="row"><span class="btn">Don't run</span></div>
+                </div>
+                <figcaption>1. Click <b>More info</b>.</figcaption>
+              </figure>
+              <figure>
+                <div class="os win" role="img" aria-label="The same warning after More info, with the Run anyway button ringed">
+                  <b>Windows protected your PC</b>
+                  <p>App: Encryptra-Windows-Setup.exe<br>Publisher: Unknown publisher</p>
+                  <div class="row"><span class="btn hit">Run anyway</span><span class="btn">Don't run</span></div>
+                </div>
+                <figcaption>2. Click <b>Run anyway</b>.</figcaption>
+              </figure>
+            </div>
+          </li>
           <li>Open Encryptra from the Start menu.</li>
         </ol>
       </div>
@@ -437,7 +471,18 @@
         <ol>
           <li>Not sure which Mac? Check <b>Apple menu › About This Mac</b>.</li>
           <li>Open the <code>.dmg</code> and drag Encryptra into Applications.</li>
-          <li>If it's blocked, click <b>Open Anyway</b> in <b>System Settings › Privacy &amp; Security</b>.</li>
+          <li>If it's blocked, click <b>Open Anyway</b> in <b>System Settings › Privacy &amp; Security</b>.
+            <div class="shots">
+              <figure>
+                <div class="os mac" role="img" aria-label="Privacy and Security settings saying Encryptra was blocked, with the Open Anyway button ringed">
+                  <b>Security</b>
+                  <p>“Encryptra” was blocked to protect your Mac.</p>
+                  <div class="row"><span class="btn hit">Open Anyway</span></div>
+                </div>
+                <figcaption>Scroll down to <b>Security</b> and click <b>Open Anyway</b>, then confirm with your Mac password.</figcaption>
+              </figure>
+            </div>
+          </li>
         </ol>
       </div>
       <div role="tabpanel" id="p-linux" aria-labelledby="t-linux" hidden>
@@ -449,7 +494,7 @@
         </ol>
       </div>
     </div>
-    <p class="fineprint">Write down your master password. It can't be reset.</p>
+    <p class="fineprint">The warnings appear because the installers are not yet code-signed. The pictures are drawn copies of the warnings. Write down your master password. It can't be reset.</p>
   </div>
 </section>
 </main>

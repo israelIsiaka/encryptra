@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(SPECPATH).parent
 NAME = "Encryptra"
 VERSION = re.search(r'"(.+)"', (ROOT / "encryptra" / "__init__.py").read_text()).group(1)
-BUNDLE_ID = "org.startbench.encryptra"
+BUNDLE_ID = "com.getencryptra.encryptra"
 
 a = Analysis(
     [str(ROOT / "run.py")],
@@ -32,7 +32,7 @@ if sys.platform == "win32":
     version_info = vi.VSVersionInfo(
         ffi=vi.FixedFileInfo(filevers=nums, prodvers=nums),
         kids=[vi.StringFileInfo([vi.StringTable("040904B0", [
-            vi.StringStruct("CompanyName", "Startbench Innovation Hub"),
+            vi.StringStruct("CompanyName", "Israel Isiaka"),
             vi.StringStruct("FileDescription", NAME),
             vi.StringStruct("FileVersion", VERSION),
             vi.StringStruct("ProductName", NAME),
@@ -66,7 +66,7 @@ if sys.platform == "darwin":
             "NSHighResolutionCapable": True,
             "NSRequiresAquaSystemAppearance": False,  # follow light/dark mode
             "LSApplicationCategoryType": "public.app-category.productivity",
-            "NSHumanReadableCopyright": "Free for non-profit organisations. Startbench Innovation Hub.",
+            "NSHumanReadableCopyright": "© 2026 Israel Isiaka. Free for everyone, including non-profit organisations, under the GNU GPL v3.",
             # Double-clicking a .encryptra file opens it in the app.
             "UTExportedTypeDeclarations": [{
                 "UTTypeIdentifier": f"{BUNDLE_ID}.encrypted",
