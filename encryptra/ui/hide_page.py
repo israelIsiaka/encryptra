@@ -8,7 +8,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtCore import QPoint, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QGuiApplication, QPalette, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
     QComboBox,
@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 
 from ..core import documents
 from ..core.masking import (
+    AI_NOTE,
     KINDS,
     PATTERN_KINDS,
     SOURCE_CLUE,
@@ -215,7 +216,18 @@ class HidePage(QWidget):
         self.open_btn.clicked.connect(self.choose_file)
         self.paste_btn.clicked.connect(self.paste)
         self.clear_btn.clicked.connect(self.clear)
-        self.add_btn.clicked.connect(self.hide_selection)
+        self.add_btn.clicked.connect(lambda: self.hide_selection())
+        # Selecting text brings the Hide button to it, so staff need not go to the side panel.
+        self.float_btn = primary(QPushButton(self.editor.viewport()))
+        self.float_btn.setText("Hide…")
+        self.float_btn.setToolTip("Hide the selected words")
+        self.float_btn.hide()
+        self.float_btn.clicked.connect(
+            lambda: self.hide_selection(self.float_btn.mapToGlobal(self.float_btn.rect().bottomLeft())))
+        self.editor.selectionChanged.connect(self._place_float)
+        self.editor.verticalScrollBar().valueChanged.connect(self._place_float)
+        self.editor.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.editor.customContextMenuRequested.connect(self._editor_menu)
         self.columns_btn.clicked.connect(self.change_columns)
         self.tree.itemChanged.connect(self.tree_toggled)
         self.copy_btn.clicked.connect(self.copy_safe)
@@ -373,7 +385,36 @@ class HidePage(QWidget):
             self._paint()
             self._update_preview()
 
-    def hide_selection(self) -> None:
+    def _place_float(self) -> None:
+        """Put the Hide button just under the end of the selection, or hide it when nothing is selected."""
+        cur = self.editor.textCursor()
+        if not cur.selectedText().strip():
+            self.float_btn.hide()
+            return
+        self.float_btn.adjustSize()
+        view = self.editor.viewport().rect()
+        r = self.editor.cursorRect(cur)
+        x = min(max(r.left() - self.float_btn.width() // 2, 0), view.width() - self.float_btn.width())
+        y = r.bottom() + 4
+        if y + self.float_btn.height() > view.height():   # no room below: go above the line
+            y = r.top() - self.float_btn.height() - 4
+        self.float_btn.move(x, y)
+        self.float_btn.setVisible(view.contains(r.center()))
+
+    def _editor_menu(self, pos: QPoint) -> None:
+        menu = self.editor.createStandardContextMenu()
+        if self.editor.textCursor().selectedText().strip():
+            menu.insertAction(menu.actions()[0] if menu.actions() else None,
+                              menu.addAction("Hide Selected Text…"))
+            menu.insertSeparator(menu.actions()[1])
+            hide_act = menu.actions()[0]
+        else:
+            hide_act = None
+        chosen = menu.exec(self.editor.viewport().mapToGlobal(pos))
+        if chosen is not None and chosen is hide_act:
+            self.hide_selection(self.editor.viewport().mapToGlobal(pos))
+
+    def hide_selection(self, where: QPoint | None = None) -> None:
         text = self.editor.textCursor().selectedText().strip()
         if not text:
             QMessageBox.information(self, "Select Text First",
@@ -382,8 +423,9 @@ class HidePage(QWidget):
         menu = QMenu(self)
         for kind, label in KINDS.items():
             menu.addAction(label).setData(kind)
-        chosen = menu.exec(self.add_btn.mapToGlobal(self.add_btn.rect().bottomLeft()))
+        chosen = menu.exec(where or self.add_btn.mapToGlobal(self.add_btn.rect().bottomLeft()))
         if chosen:
+            self.float_btn.hide()
             self.manual[" ".join(text.split())] = chosen.data()
             self.choices[_norm(text)] = True
             self.refresh()
@@ -426,8 +468,10 @@ class HidePage(QWidget):
         self.session_saved.emit()
 
     def copy_safe(self) -> None:
-        QGuiApplication.clipboard().setText(with_note(self.safe_text()))
-        self.count_label.setText("Safe version copied. Paste it into your AI tool.")
+        safe = with_note(self.safe_text())
+        QGuiApplication.clipboard().setText(safe)
+        tip = KEEP_NOTE if safe.startswith(AI_NOTE) else ""
+        self.count_label.setText(f"Safe version copied. Paste it into your AI tool.{tip}")
 
     def _save_format(self) -> tuple[str, str, str]:
         """(name, suffix, file filter) for the safe file: the same type as the file it came from."""
@@ -463,10 +507,16 @@ class HidePage(QWidget):
         except OSError as exc:
             QMessageBox.warning(self, "Could Not Save", f"{path.name} could not be saved: {exc}")
             return
-        self.count_label.setText(f"Saved {path.name}. Upload it to your AI tool, or copy the safe version.")
+        tip = "" if safe == with_note(safe) else ASK_AI if self.table is not None else KEEP_NOTE
+        self.count_label.setText(f"Saved {path.name}. Upload it to your AI tool.{tip}")
 
     def has_work(self) -> bool:
         return bool(self.editor.toPlainText().strip())
+
+
+# Shown after copying or saving, so staff leave the note in, or give the AI the instruction themselves.
+KEEP_NOTE = " Keep the note at the top: it tells the AI to leave the codes alone."
+ASK_AI = " Ask the AI to keep codes such as [PERSON_1] exactly as written in its reply."
 
 
 class DropTextEdit(QPlainTextEdit):
