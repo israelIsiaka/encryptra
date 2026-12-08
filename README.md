@@ -179,3 +179,9 @@ docs/          the website (getencryptra.com), served by GitHub Pages
 - Copying text puts it on the clipboard before the app sees it, so Windows clipboard history (Win+V) and Apple's Universal Clipboard may keep the original. Turn both off on shared computers.
 - Shortcut letters follow their position on a US keyboard. On AZERTY or QWERTZ keyboards a shortcut may use a different letter from the one shown.
 - Unsigned builds show a security warning on first launch. Code signing costs about USD 100 to 300 a year on Windows and USD 99 a year for Apple.
+
+## Licence
+
+Copyright © 2026 Startbench Innovation Hub.
+
+Encryptra is free software under the [GNU General Public License v3](LICENSE). You may use, study, share and change it. If you share a changed version, you must share its source code under the same licence. It comes with no warranty.
