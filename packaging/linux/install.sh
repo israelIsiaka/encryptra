@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs Encryptra for the current user only. No sudo needed.
 #   ./install.sh              install or update
-#   ./install.sh --uninstall  remove the app (your keys are kept in ~/.local/share/Startbench)
+#   ./install.sh --uninstall  remove the app (your keys are kept in ~/.local/share/Encryptra)
 set -eu
 umask 022   # installed files are writable by you only, whatever your usual setting
 
@@ -19,7 +19,7 @@ bin="$HOME/.local/bin/encryptra"
 
 if [ "${1:-}" = "--uninstall" ]; then
     rm -rf "$dest" "$desktop" "$icon" "$bin"
-    echo "Encryptra removed. Your keys are still in $data/Startbench."
+    echo "Encryptra removed. Your keys are still in $data/Encryptra."
     exit 0
 fi
 

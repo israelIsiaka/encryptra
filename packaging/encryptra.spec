@@ -32,7 +32,7 @@ if sys.platform == "win32":
     version_info = vi.VSVersionInfo(
         ffi=vi.FixedFileInfo(filevers=nums, prodvers=nums),
         kids=[vi.StringFileInfo([vi.StringTable("040904B0", [
-            vi.StringStruct("CompanyName", "Startbench Innovation Hub"),
+            vi.StringStruct("CompanyName", "Israel Isiaka"),
             vi.StringStruct("FileDescription", NAME),
             vi.StringStruct("FileVersion", VERSION),
             vi.StringStruct("ProductName", NAME),
