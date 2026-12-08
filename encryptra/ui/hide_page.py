@@ -45,6 +45,7 @@ from ..core.masking import (
     _norm,
     apply,
     resolve_overlaps,
+    with_note,
 )
 from ..core.vault import KIND_MASK, Settings, Vault
 from .common import error_label, hint, page_header, primary, read_table_asking
@@ -425,7 +426,7 @@ class HidePage(QWidget):
         self.session_saved.emit()
 
     def copy_safe(self) -> None:
-        QGuiApplication.clipboard().setText(self.safe_text())
+        QGuiApplication.clipboard().setText(with_note(self.safe_text()))
         self.count_label.setText("Safe version copied. Paste it into your AI tool.")
 
     def _save_format(self) -> tuple[str, str, str]:
@@ -454,11 +455,11 @@ class HidePage(QWidget):
                 grid = list(csv.reader(io.StringIO(safe)))
                 documents.save_table(path, grid[0], grid[1:])
             elif path.suffix.lower() == ".docx":
-                documents.save_text_docx(path, safe)
+                documents.save_text_docx(path, with_note(safe))
             elif path.suffix.lower() in documents.PDF_TYPES:
-                documents.save_text_pdf(path, safe)
+                documents.save_text_pdf(path, with_note(safe))
             else:
-                path.write_text(safe, encoding="utf-8")
+                path.write_text(with_note(safe), encoding="utf-8")
         except OSError as exc:
             QMessageBox.warning(self, "Could Not Save", f"{path.name} could not be saved: {exc}")
             return

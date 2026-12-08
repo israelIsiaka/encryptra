@@ -238,6 +238,17 @@ def apply(text: str, detections: list[Detection], session: Session) -> str:
     return "".join(out)
 
 
+# Goes at the top of the safe text, so the instruction travels with it into any AI tool. It must contain no
+# token ("PERSON_1"), or Restore would fill a real name into it.
+AI_NOTE = ("Note for the AI: the codes in square brackets stand in for private details. In your reply, "
+           "keep every code exactly as written, brackets included, and do not guess what they stand for.")
+
+
+def with_note(safe: str) -> str:
+    """The safe text with AI_NOTE on top, when anything was hidden."""
+    return f"{AI_NOTE}\n\n{safe}" if _TOKEN.search(safe) else safe
+
+
 def restore(text: str, mapping: dict[str, str]) -> tuple[str, int]:
     """Put real values back. Accepts "[PERSON_1]", "[Person 1]" and "PERSON_1",
     because AI tools do not always copy tokens exactly. Returns (text, count)."""
@@ -252,6 +263,7 @@ def restore(text: str, mapping: dict[str, str]) -> tuple[str, int]:
         count += 1
         return value
 
+    text = re.sub(re.escape(AI_NOTE) + r"\s*", "", text)  # the AI or the user may paste the note back
     return _TOKEN.sub(swap, text), count
 
 
