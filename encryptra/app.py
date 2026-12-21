@@ -400,10 +400,14 @@ class Application(QApplication):
     def __init__(self, argv):
         super().__init__(argv)
         self.window: MainWindow | None = None
+        self.pending: list[Path] = []   # files opened while the language question is still open
 
     def event(self, e) -> bool:
-        if e.type() == QEvent.Type.FileOpen and self.window is not None:
-            self.window.open_path(Path(e.file()))
+        if e.type() == QEvent.Type.FileOpen:
+            if self.window is None:
+                self.pending.append(Path(e.file()))
+            else:
+                self.window.open_path(Path(e.file()))
             return True
         if e.type() == QEvent.Type.Quit and self.window is not None:
             self.window.quitting = True   # Quit from a menu or the Dock really quits, even with the tray icon
@@ -486,8 +490,8 @@ def hand_over_to_running_copy(paths: list[str], mode: str | None = None) -> bool
     return True
 
 
-def listen_for_other_copies(window: MainWindow) -> QLocalServer:
-    server = QLocalServer(window)
+def listen_for_other_copies(app: Application) -> QLocalServer:
+    server = QLocalServer(app)
     server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)   # same user only
     name = server_name()
     QLocalServer.removeServer(name)    # clears a stale socket left by a crash
@@ -499,13 +503,20 @@ def listen_for_other_copies(window: MainWindow) -> QLocalServer:
 
         def finish() -> None:
             lines = bytes(buffer).decode("utf-8", "replace").splitlines()
+            files = [Path(line) for line in lines if line.strip() and Path(line).is_file()]
+            window = app.window
+            if window is None:   # still asking for the language: keep the files, and show the question again
+                app.pending += files
+                if dialog := QApplication.activeModalWidget():
+                    dialog.raise_()
+                    dialog.activateWindow()
+                return
             mode = next((m for m in (HIDE, RESTORE) if f"@{m}" in lines), None)
             if mode:
                 window.popup.start(mode)
                 return
-            for line in lines:
-                if line.strip() and Path(line).is_file():
-                    window.open_path(Path(line))
+            for path in files:
+                window.open_path(path)
             window.showNormal()
             window.raise_()
             window.activateWindow()
@@ -552,13 +563,13 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     app.setStyleSheet(STYLE)
 
+    listen_for_other_copies(app)   # before the question: a second copy started meanwhile must find this one
     ask_language_if_needed()
     window = MainWindow(Vault(vault_path()))
     app.window = window
     app.installEventFilter(ActivityWatcher(window))
-    listen_for_other_copies(window)
-    for path in paths:
-        window.open_path(Path(path))
+    for path in [*map(Path, paths), *app.pending]:
+        window.open_path(path)
     if sys.platform == "darwin":
         # Clicking the Dock icon brings back a window closed while shortcuts kept the app running.
         app.applicationStateChanged.connect(
