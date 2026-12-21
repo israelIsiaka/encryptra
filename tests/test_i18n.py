@@ -97,7 +97,7 @@ def _english(node) -> bool:
 def test_no_english_text_reaches_the_screen_untranslated():
     misses = []
     for path in UI_FILES:
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and _name(node) in SINKS | {"t"}:
                 args = [*node.args, *(k.value for k in node.keywords)]
                 for arg in args[1:] if _name(node) == "t" else args:   # t()'s fill-in values are shown too
@@ -109,7 +109,7 @@ def test_no_english_text_reaches_the_screen_untranslated():
 def test_every_translated_string_has_french():
     keys = set()
     for path in [*UI_FILES, *SOURCE.glob("core/*.py")]:
-        for node in ast.walk(ast.parse(path.read_text())):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and _name(node) in ("t", "plural"):
                 args = node.args[:1] if _name(node) == "t" else node.args[1:3]
                 keys |= {a.value for a in args if isinstance(a, ast.Constant) and isinstance(a.value, str)}
@@ -130,7 +130,8 @@ def dynamic_strings() -> set[str]:
     from encryptra.core import masking, pii
     from encryptra.ui import common, hide_page, keys_page, settings_dialog, tour
     out = {*masking.KINDS.values(), *settings_dialog.PLURAL.values(), *keys_page.TYPE_LABEL.values(),
-           *(label for _, label in hide_page.ColumnsDialog.ROLES), common.TAGLINE, common.FILE_MANAGER,
+           *(label for _, label in hide_page.ColumnsDialog.ROLES), common.TAGLINE,
+           *common.FILE_MANAGERS.values(),
            hide_page.KEEP_NOTE, hide_page.ASK_AI, hide_page.OPEN_FILTER, keys_page.KEY_FILTER, app.GUIDE,
            "Hide Details", "Restore Details", "Protect Files", "Safe Photos", "Keys",   # sidebar
            "&Undo", "&Redo", "Cu&t", "&Copy", "&Paste", "Select &All",                   # Edit menu

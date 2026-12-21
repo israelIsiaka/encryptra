@@ -438,6 +438,10 @@ FR: dict[str, str] = {
         'Fichier trop volumineux',
     'File keys and PDF passwords after':
         'Clés de fichiers et mots de passe PDF après',
+    'File Explorer':   # shown after "Afficher dans"
+        "l'Explorateur de fichiers",
+    'File Manager':
+        'le gestionnaire de fichiers',
     'Files':
         'Fichiers',
     'Files are copied, never changed. Encrypted files end in .encryptra.':

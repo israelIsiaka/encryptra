@@ -18,7 +18,8 @@ from ..i18n import t
 APP_NAME = "Encryptra"
 TAGLINE = "Protect the people you serve."
 STORAGE_NAME = "Encryptra"
-FILE_MANAGER = {"darwin": "Finder", "win32": "File Explorer"}.get(sys.platform, "File Manager")
+FILE_MANAGERS = {"darwin": "Finder", "win32": "File Explorer", "linux": "File Manager"}
+FILE_MANAGER = FILE_MANAGERS.get(sys.platform, "File Manager")
 
 STYLE = """
 QListWidget#sidebar { border: none; background: palette(window); padding: 8px 6px; outline: 0; }
