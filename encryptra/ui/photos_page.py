@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from ..core import photos
-from ..i18n import t
+from ..i18n import plural, t
 from .common import FILE_MANAGER, DropZone, error_label, hint, page_header, primary, reveal
 
 PHOTO_TYPES = " ".join(f"*{s}" for s in sorted(photos.SUPPORTED))
@@ -175,7 +175,7 @@ class PhotosPage(QWidget):
             self.status.setText(str(exc))
             return
         n = len(self.canvas.areas)
-        blurred = f", {n} area{'s' if n != 1 else ''} blurred" if n else ""
+        blurred = plural(n, ", 1 area blurred", ", {n} areas blurred") if n else ""
         self.status.setText(t('Saved {name}: hidden details removed{blurred}.', name=self.saved.name, blurred=blurred))
         self._update_buttons()
 

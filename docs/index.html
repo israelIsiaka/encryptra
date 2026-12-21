@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+bg5qV4q3mmZ6KxK2f88NSg5XwoRR/m80CeOhcwacZ4=' 'sha256-oq3b5FbJRrgqg0WBit2ANlifpJj+xtdBrvbdM4220mw=' 'sha256-b669kSuKgSK728fnTXoHRkHGRjr+pJxMIHH/bYzMJbw=' 'sha256-5GlWA/sPYUmzFuLgNyZAOcbHApaD1gCyCgGV7kdWwNE=' 'sha256-R1V931K16MOFvhhryldCASHf4CaYQVq/tLXBFdv1nBk=' 'sha256-qMwOPfBB/J7ahGfrCyAjP9t7x8hiZ6K2yGDyt0itPbU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+bg5qV4q3mmZ6KxK2f88NSg5XwoRR/m80CeOhcwacZ4=' 'sha256-oq3b5FbJRrgqg0WBit2ANlifpJj+xtdBrvbdM4220mw=' 'sha256-b669kSuKgSK728fnTXoHRkHGRjr+pJxMIHH/bYzMJbw=' 'sha256-YVbcjqc6i4qd6NLsqCvJsrR3Xzp0X2FO40rpmH8SnnQ=' 'sha256-R1V931K16MOFvhhryldCASHf4CaYQVq/tLXBFdv1nBk=' 'sha256-qMwOPfBB/J7ahGfrCyAjP9t7x8hiZ6K2yGDyt0itPbU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encryptra</title>
 <meta name="description" content="Free desktop app for teams who handle people's personal data. Use AI tools without exposing the people you serve. Works fully offline on Windows, Mac and Linux.">
@@ -258,7 +258,7 @@
   <p class="count" id="count"></p>
   <div class="stage reveal">
     <span class="tag" data-fr="L'essentiel, en vitesse 2×">The essentials, 2× speed</span>
-    <video id="quick" autoplay muted loop playsinline preload="auto" poster="essentials.jpg" src="essentials.mp4"
+    <video id="quick" autoplay muted loop playsinline preload="auto" poster="essentials.jpg" src="essentials.mp4" data-fr-poster="essentials-fr.jpg" data-fr-src="essentials-fr.mp4"
            aria-label="Short silent video of the main features" data-fr-aria-label="Courte vidéo muette des fonctions principales"></video>
   </div>
 </div>
@@ -300,18 +300,18 @@
       <div class="text">
         <h3 data-fr="Masquer les informations">Hide details</h3>
         <p data-fr="Les noms, numéros et dates deviennent des codes comme <code>[PERSON_1]</code>. Vous décidez pour tout ce qui est incertain.">Names, numbers and dates become codes like <code>[PERSON_1]</code>. You decide on anything unsure.</p>
-        <button class="jump" data-t="35" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="35" data-fr-data-t="30" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/hide.jpg" alt="Hide Details page with found details listed" data-fr-alt="La page Masquer les informations avec la liste des informations trouvées" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/hide.jpg" data-fr-src="img/hide-fr.jpg" alt="Hide Details page with found details listed" data-fr-alt="La page Masquer les informations avec la liste des informations trouvées" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row flip reveal">
       <div class="text">
         <h3 data-fr="Restaurer les informations">Restore details</h3>
         <p data-fr="Collez la réponse de l'IA et les vrais noms reviennent, même des jours plus tard.">Paste the AI's reply and the real names come back, even days later.</p>
-        <button class="jump" data-t="74" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="74" data-fr-data-t="64" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/restore.jpg" alt="Restore Details page with the real names back" data-fr-alt="La page Restaurer les informations avec les vrais noms remis" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/restore.jpg" data-fr-src="img/restore-fr.jpg" alt="Restore Details page with the real names back" data-fr-alt="La page Restaurer les informations avec les vrais noms remis" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row reveal">
@@ -319,49 +319,49 @@
         <h3 data-fr="Fichiers Word, Excel et PDF">Word, Excel and PDF files</h3>
         <p data-fr="Enregistrez une copie sécurisée dans le même format, puis restaurez le fichier que l'IA vous renvoie.">Save a safe copy in the same format, then restore the file the AI gives back.</p>
         <div class="tabs" role="group" aria-label="File type" data-fr-aria-label="Type de fichier">
-          <button class="tab" aria-pressed="true" data-img="img/word.jpg" data-t="85">Word</button>
-          <button class="tab" aria-pressed="false" data-img="img/excel.jpg" data-t="127">Excel</button>
-          <button class="tab" aria-pressed="false" data-img="img/pdf.jpg" data-t="174">PDF</button>
+          <button class="tab" aria-pressed="true" data-img="img/word.jpg" data-fr-data-img="img/word-fr.jpg" data-t="85" data-fr-data-t="74">Word</button>
+          <button class="tab" aria-pressed="false" data-img="img/excel.jpg" data-fr-data-img="img/excel-fr.jpg" data-t="127" data-fr-data-t="114">Excel</button>
+          <button class="tab" aria-pressed="false" data-img="img/pdf.jpg" data-fr-data-img="img/pdf-fr.jpg" data-t="174" data-fr-data-t="162">PDF</button>
         </div>
-        <button class="jump" id="filesJump" data-t="85" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" id="filesJump" data-t="85" data-fr-data-t="74" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img id="filesImg" src="img/word.jpg" alt="A file opened in the app" data-fr-alt="Un fichier ouvert dans l'application" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img id="filesImg" src="img/word.jpg" data-fr-src="img/word-fr.jpg" alt="A file opened in the app" data-fr-alt="Un fichier ouvert dans l'application" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row flip reveal">
       <div class="text">
         <h3 data-fr="Photos sécurisées">Safe photos</h3>
         <p data-fr="Retirez le lieu caché et floutez les visages avant de partager.">Remove the hidden location and blur faces before sharing.</p>
-        <button class="jump" data-t="187" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="187" data-fr-data-t="175" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/photos.jpg" alt="Safe Photos with two faces blurred" data-fr-alt="Photos sécurisées avec deux visages floutés" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/photos.jpg" data-fr-src="img/photos-fr.jpg" alt="Safe Photos with two faces blurred" data-fr-alt="Photos sécurisées avec deux visages floutés" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row reveal">
       <div class="text">
         <h3 data-fr="Protéger des fichiers">Protect files</h3>
         <p data-fr="Verrouillez un PDF par mot de passe, ou chiffrez n'importe quel fichier.">Lock a PDF with a password, or encrypt any file.</p>
-        <button class="jump" data-t="198" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="198" data-fr-data-t="186" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/protect.jpg" alt="Protect Files with a locked PDF" data-fr-alt="Protéger des fichiers avec un PDF verrouillé" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/protect.jpg" data-fr-src="img/protect-fr.jpg" alt="Protect Files with a locked PDF" data-fr-alt="Protéger des fichiers avec un PDF verrouillé" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row flip reveal">
       <div class="text">
         <h3 data-fr="Toutes les clés au même endroit">Keys in one place</h3>
         <p data-fr="Toutes les clés dans une seule liste, verrouillées par votre mot de passe principal.">Every key in one list, locked by your master password.</p>
-        <button class="jump" data-t="220" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="220" data-fr-data-t="209" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/keys.jpg" alt="Keys page listing protected files" data-fr-alt="La page Clés avec la liste des fichiers protégés" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/keys.jpg" data-fr-src="img/keys-fr.jpg" alt="Keys page listing protected files" data-fr-alt="La page Clés avec la liste des fichiers protégés" loading="lazy" width="1200" height="676"></div>
     </div>
 
     <div class="row reveal">
       <div class="text">
         <h3 data-fr="Raccourcis dans toutes les applications">Shortcuts in any app</h3>
         <p data-fr="Copiez du texte n'importe où, appuyez sur un raccourci, collez la version sécurisée.">Copy text anywhere, press a shortcut, paste the safe version.</p>
-        <button class="jump" data-t="232" data-fr="Voir cette partie">Watch this part</button>
+        <button class="jump" data-t="232" data-fr-data-t="220" data-fr="Voir cette partie">Watch this part</button>
       </div>
-      <div class="shot"><img src="img/shortcut.jpg" alt="The shortcut pop-up over an email" data-fr-alt="La fenêtre du raccourci au-dessus d'un e-mail" loading="lazy" width="1200" height="676"></div>
+      <div class="shot"><img src="img/shortcut.jpg" data-fr-src="img/shortcut-fr.jpg" alt="The shortcut pop-up over an email" data-fr-alt="La fenêtre du raccourci au-dessus d'un e-mail" loading="lazy" width="1200" height="676"></div>
     </div>
   </div>
 </section>
@@ -382,11 +382,11 @@
   <div class="wrap">
     <div class="reveal">
       <h2 data-fr="La visite complète">The full tour</h2>
-      <p class="lead" data-fr="Toutes les fonctions en cinq minutes, sans le son, en vitesse 2×. La vidéo est en anglais.">Every feature in five minutes, muted at 2×.</p>
+      <p class="lead" data-fr="Toutes les fonctions en cinq minutes, sans le son, en vitesse 2×.">Every feature in five minutes, muted at 2×.</p>
     </div>
     <div class="player reveal">
       <div>
-        <div class="stage"><video id="full" controls muted playsinline preload="metadata" poster="poster.jpg" src="demo.mp4" width="1280" height="720"></video></div>
+        <div class="stage"><video id="full" controls muted playsinline preload="metadata" poster="poster.jpg" src="demo.mp4" data-fr-poster="poster-fr.jpg" data-fr-src="demo-fr.mp4" width="1280" height="720"></video></div>
         <div class="controls" role="group" aria-label="Playback" data-fr-aria-label="Lecture">
           <button class="tab" data-rate="1" aria-pressed="false">1×</button>
           <button class="tab" data-rate="2" aria-pressed="true">2×</button>
@@ -552,10 +552,10 @@ $('#sound').onclick = e => {
 };
 
 const CHAPTERS = FR
-  ? [[0, 'Introduction'], [13, 'Mot de passe principal'], [25, 'Visite pour le personnel'], [35, 'Masquer les informations'],
-     [49, 'Vous décidez'], [62, 'N\'importe quelle IA'], [74, 'Restaurer les informations'], [85, 'Documents Word'],
-     [127, 'Tableurs Excel'], [174, 'Fichiers PDF'], [187, 'Photos sécurisées'], [198, 'Protéger des fichiers'], [220, 'Clés'],
-     [232, 'Raccourcis partout'], [282, 'Verrouillage automatique']]
+  ? [[0, 'Introduction'], [11, 'Mot de passe principal'], [22, 'Visite pour le personnel'], [30, 'Masquer les informations'],
+     [42, 'Vous décidez'], [55, 'N\'importe quelle IA'], [64, 'Restaurer les informations'], [74, 'Documents Word'],
+     [114, 'Tableurs Excel'], [162, 'Fichiers PDF'], [175, 'Photos sécurisées'], [186, 'Protéger des fichiers'],
+     [209, 'Clés'], [220, 'Raccourcis partout'], [269, 'Verrouillage automatique']]
   : [[0, 'Introduction'], [13, 'Master password'], [25, 'Tour for new staff'], [35, 'Hide details'], [49, 'You decide'],
      [62, 'Any AI chatbot'], [74, 'Restore details'], [85, 'Word documents'], [127, 'Excel spreadsheets'], [174, 'PDF files'],
      [187, 'Safe photos'], [198, 'Protect files'], [220, 'Keys'], [232, 'Shortcuts in any app'], [282, 'Locks itself']];

@@ -41,6 +41,11 @@ def t(text: str, **values) -> str:
     return out.format(**values) if values else out
 
 
+def every_language(text: str) -> list[str]:
+    """The text in each language, for reading back what the app wrote while it was in another one."""
+    return [text, *(table[text] for table in _TABLES.values() if text in table)]
+
+
 def found_by(label: str, kind_name: str) -> str:
     """What found a detail. The 5,000 region descriptions have no French, so those fall back to the kind's name."""
     if _lang == "en" or label in _TABLES.get(_lang, {}):

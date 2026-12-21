@@ -203,6 +203,7 @@ class HidePage(QWidget):
 
         foot = QHBoxLayout()
         self.count_label = QLabel("")
+        self.count_label.setWordWrap(True)   # the longest messages do not fit on one line beside the buttons
         self.save_btn = QPushButton(t("Save as Word File…"))
         self.copy_btn = primary(QPushButton(t("Copy Safe Version")))
         foot.addWidget(self.count_label, 1)
@@ -478,7 +479,7 @@ class HidePage(QWidget):
     def copy_safe(self) -> None:
         safe = with_note(self.safe_text())
         QGuiApplication.clipboard().setText(safe)
-        tip = t(KEEP_NOTE) if safe.startswith(AI_NOTE) else ""
+        tip = t(KEEP_NOTE) if safe.startswith(t(AI_NOTE)) else ""
         self.count_label.setText(t('Safe version copied. Paste it into your AI tool.{tip}', tip=tip))
 
     def _save_format(self) -> tuple[str, str, str]:

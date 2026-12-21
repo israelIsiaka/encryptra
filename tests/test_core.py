@@ -1,9 +1,15 @@
+import os
 from pathlib import Path
 
-import pytest
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from encryptra.core import documents, filecrypt, masking, pdflock
-from encryptra.core.vault import KIND_FILE, Vault, VaultError, WrongPassword
+import pytest  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from encryptra.core import documents, filecrypt, masking, pdflock  # noqa: E402
+from encryptra.core.vault import KIND_FILE, Vault, VaultError, WrongPassword  # noqa: E402
+
+app = QApplication.instance() or QApplication([])   # writing a PDF needs one
 
 NOTE = ("Hadiza Ibrahim (0803 555 1234, hadiza@example.org) at Zamfara Shelter needs water. "
         "Hadiza said Mallam Musa Garba visited. NIN 12345678901, born 12/03/1990. "
@@ -373,3 +379,61 @@ def test_saved_spreadsheets_never_run_formulas_from_the_reply(tmp_path: Path):
         saved = [r[0] for r in csv.reader(f)][1:]
     assert all(v.startswith("'") for v in saved[:len(ATTACKS)])
     assert saved[len(ATTACKS):] == SAFE   # phone numbers and signed numbers are left alone
+
+
+def test_french_column_headings_are_recognised():
+    kinds = {
+        "PERSON": ["Nom complet", "NOM", "Prénom", "Prénoms", "Bénéficiaire", "Nom de la mère", "Époux", "Tutrice"],
+        "PHONE": ["Téléphone", "N° de portable"],
+        "EMAIL": ["Courriel", "Adresse e-mail"],
+        "PLACE": ["Adresse", "Quartier", "Ville", "Commune", "Refuge", "Lieu de naissance", "Domicile"],
+        "ID": ["Numéro d'identité", "NPI", "CNI", "Passeport", "Carte d'électeur"],
+        "ACCOUNT": ["Compte bancaire", "RIB"],
+        "CARD": ["Carte bancaire"],
+        "DATE": ["Date de naissance", "Né(e) le"],
+        "SENSITIVE": ["État de santé", "Maladie", "Handicap", "VIH", "Ethnie", "Traitement", "Demandeur d'asile"],
+        "VEHICLE": ["Immatriculation"],
+    }
+    for kind, headers in kinds.items():
+        for header in headers:
+            col = documents.suggest_column(header, ["valeur"])
+            assert (col.role, col.kind) == (documents.HIDE, kind), header
+    for header in ("Observations", "Remarques", "Compte rendu", "Récit"):
+        assert documents.suggest_column(header, ["un texte"]).role == documents.SCAN, header
+    for header in ("Sexe", "Âge", "Nombre d'enfants", "Montant", "Statut", "Total"):
+        assert documents.suggest_column(header, ["3"]).role == documents.KEEP, header
+
+
+@pytest.mark.parametrize("header, kind", [
+    ("Nom_complet", "PERSON"), ("NomComplet", "PERSON"), ("Personne à contacter", "PERSON"),
+    ("Contact d'urgence", "PERSON"), ("Chef de ménage", "PERSON"), ("Survivante", "PERSON"), ("Victime", "PERSON"),
+    ("Patient(e)", "PERSON"), ("Surnom", "PERSON"), ("etat_sante", "SENSITIVE"), ("Confession religieuse", "SENSITIVE"),
+    ("Pathologie", "SENSITIVE"), ("Malade", "SENSITIVE"), ("Viol", "SENSITIVE"), ("Groupe sanguin", "SENSITIVE"),
+    ("Vulnérabilité", "SENSITIVE"), ("Statut de réfugié", "SENSITIVE"), ("Déficience", "SENSITIVE"),
+    ("N° de pièce", "ID"), ("Permis de conduire", "ID"), ("NIF", "ID"), ("NINA", "ID"), ("Mail", "EMAIL"),
+    ("Courrier électronique", "EMAIL"), ("Téléphone du chef de ménage", "PHONE"), ("Portable du tuteur", "PHONE"),
+    # English headings that look like French ones keep their own meaning
+    ("Medical card", "ID"), ("Mail address", "PLACE"),
+])
+def test_more_headings_are_hidden(header, kind):
+    col = documents.suggest_column(header, ["valeur"])
+    assert (col.role, col.kind) == (documents.HIDE, kind)
+
+
+@pytest.mark.parametrize("header", ["Refugee", "Residence status", "Portable generator", "Traitement des données",
+                                    "Nombre de bénéficiaires", "Nombre de victimes"])
+def test_headings_that_only_look_personal_are_kept(header):
+    assert documents.suggest_column(header, ["3"]).role == documents.KEEP
+
+
+def test_unlocking_a_mac_style_accented_name_drops_the_suffix(tmp_path):
+    import unicodedata
+
+    from pypdf import PdfWriter
+
+    src = tmp_path / unicodedata.normalize("NFD", "autre (verrouillé).pdf")
+    writer = PdfWriter()
+    writer.add_blank_page(100, 100)
+    writer.encrypt("mot de passe")
+    writer.write(src)
+    assert pdflock.unlock_pdf(src, tmp_path, ["mot de passe"]).name == "autre (unlocked).pdf"

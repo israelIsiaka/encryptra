@@ -85,7 +85,6 @@ class MainWindow(QMainWindow):
 
         self.sidebar = QListWidget()
         self.sidebar.setObjectName("sidebar")
-        self.sidebar.setFixedWidth(190)
         self.sidebar.setAccessibleName(t("Sections"))
         self.stack = QStackedWidget()
         for title, page in self.pages:
@@ -94,6 +93,9 @@ class MainWindow(QMainWindow):
             # highlight spills onto the next row (seen with Fusion, which Windows and Linux can use).
             self.sidebar.item(self.sidebar.count() - 1).setSizeHint(QSize(0, self.sidebar.fontMetrics().height() + 20))
             self.stack.addWidget(page)
+        # Wide enough for the longest title in any language, plus the padding in STYLE.
+        longest = max(self.sidebar.fontMetrics().horizontalAdvance(t(title)) for title, _ in self.pages)
+        self.sidebar.setFixedWidth(max(190, longest + 52))
         self.sidebar.currentRowChanged.connect(self.stack.setCurrentIndex)
 
         work = QWidget()

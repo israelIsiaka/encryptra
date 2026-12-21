@@ -43,7 +43,29 @@ _HEADER_HINTS = [
     (r"gps|coordinates|latitude|longitude|lat\b|lng\b|lon\b", "PLACE"),
     (r"facebook|twitter|instagram|tiktok|handle|social|website|url|\bip\b", "ONLINE"),
 ]
-_SCAN_HINTS = r"note|message|comment|description|story|narrative|details|remarks|summary|complaint|request"
+# French headings, matched without accents. Checked in every language: the file decides, not the app.
+_HEADER_HINTS_FR = [
+    (r"carte (bancaire|bleue|de credit|de paiement)", "CARD"),
+    (r"\badresse e-?mail|courriel|courrier electronique|\bmail\b(?! address)|\bmel\b", "EMAIL"),
+    (r"telephone|\bportable\b(?! generator)|numero de contact", "PHONE"),
+    (r"adresse|\blieu|localisation|localite|quartier|\bville\b|commune\b|arrondissement|\brefuges?\b|\babri\b|\brue\b|domicile|"
+     r"residence(?! status)|coordonnees", "PLACE"),
+    (r"identite|\bcarte\b|passeport|\bnpi\b|\bcni\b|\bcnib\b|matricule|numero national|"
+     r"(n°|no|numero) de (la )?piece|permis de conduire|\bnif\b|\bnina\b|securite sociale", "ID"),
+    (r"naissance|\bddn\b|\bnee?(\(e\))? le\b", "DATE"),
+    (r"\bnoms?\b|prenom|beneficiaire|tuteur|tutrice|conjoint|\bepou(x|se)\b|\bmari\b|\bmere\b|\bpere\b|"
+     r"temoin|personne (de contact|a contacter)|contact d.urgence|(chef|responsable) d[eu] (menage|famille)|"
+     r"\bsurvivante?s?\b|\bvictimes?\b|^patient(e|\(e\))?$|surnom", "PERSON"),
+    (r"\bcompte\b(?![ -]?rendu)|\brib\b", "ACCOUNT"),
+    (r"\bsante\b|maladie|\bmalades?\b|medica(?!l card)|pathologie|groupe sanguin|deficience|vulnerabilite|handicap|"
+     r"\bvih\b|\bsida\b|traitement(?! des donnees)|grossesse|enceinte|serologi|sexuel|\bvbg\b|violence|\bviols?\b|"
+     r"ethni|tribu\b|croyance|\bconfession|\brefugiee?s?\b|infraction|condamnation|casier|\basile\b|"
+     r"empreinte|biometri", "SENSITIVE"),
+    (r"immatriculation|vehicule|\bplaque\b", "VEHICLE"),
+    (r"reseaux? socia|site web|pseudo", "ONLINE"),
+]
+_SCAN_HINTS = (r"note|message|comment|description|story|narrative|details|remarks|summary|complaint|request|"
+               r"remarque|observation|recit|histoire|temoignage|resume|compte[ -]?rendu|plainte|demande")
 
 
 class FileReadError(Exception):
@@ -120,7 +142,7 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
     if not grid:
         raise FileReadError(t('{name} is empty.', name=path.name))
     width = max(len(r) for r in grid)
-    headers = [h.strip() or f"Column {i + 1}" for i, h in enumerate(grid[0] + [""] * (width - len(grid[0])))]
+    headers = [h.strip() or t("Column {n}", n=i + 1) for i, h in enumerate(grid[0] + [""] * (width - len(grid[0])))]
     rows = [r + [""] * (width - len(r)) for r in grid[1:]]
     table = Table(headers, rows)
     table.columns = [suggest_column(h, [r[i] for r in rows]) for i, h in enumerate(headers)]
@@ -129,10 +151,15 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
 
 def suggest_column(header: str, values: list[str]) -> Column:
     """Guess what a column holds from its heading, then from its contents."""
-    h = header.lower()
-    for pattern, kind in _HEADER_HINTS:
-        if re.search(pattern, h):
-            return Column(header, HIDE, kind)
+    h = "".join(c for c in unicodedata.normalize("NFD", header.lower()) if not unicodedata.combining(c))
+    # "etat_sante" and "NomComplet" are split into words for the French headings, which match whole words.
+    words = "".join(c for c in unicodedata.normalize("NFD", re.sub(r"(?<=[a-zà-ÿ])(?=[A-ZÀ-Þ])|_", " ", header).lower())
+                    if not unicodedata.combining(c)).strip()
+    french = [] if re.match(r"(nombre|nbr?e?|total|taux)\b", words) else _HEADER_HINTS_FR   # a count names nobody
+    for hints, heading in ((french, words), (_HEADER_HINTS, h)):
+        for pattern, kind in hints:
+            if re.search(pattern, heading):
+                return Column(header, HIDE, kind)
     sample = [v for v in values[:200] if v.strip()]
     if sample:
         probe = Detector(suggest_names=False)

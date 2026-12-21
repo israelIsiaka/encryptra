@@ -230,3 +230,25 @@ def test_french_identifying_descriptions(text, clue, label):
 def test_ordinary_french_is_left_alone(text):
     from encryptra.core.pii import find_clues, find_sensitive
     assert not list(find_sensitive(text)) and not list(find_clues(text))
+
+
+def test_french_greeting_is_not_a_region_and_village_head_is_whole():
+    from encryptra.core.pii import find_clues, find_regions
+    assert not list(find_regions("Cher partenaire, merci."))
+    assert [r[2] for r in find_regions("Elle vient du Cher.")] == ["Cher"]
+    assert "épouse du chef de village" in [c[2] for c in find_clues("C'est l'épouse du chef de village.")]
+
+
+@pytest.mark.parametrize("text, regions", [
+    ("Elle habite dans le Cher.", ["Cher"]), ("Il vient du Mali.", ["Mali"]),
+    ("Elle vit dans le Plateau.", ["Plateau"]),
+    ("Les agents du Centre de santé.", []), ("le rapport du Plateau technique", []), ("Le Cher ami est venu.", []),
+])
+def test_french_regions_that_are_also_words(text, regions):
+    from encryptra.core.pii import find_regions
+    assert [r[2] for r in find_regions(text)] == regions
+
+
+def test_an_age_limit_is_not_a_description():
+    from encryptra.core.pii import find_clues
+    assert not list(find_clues("Une mère d'enfants de moins de cinq ans."))

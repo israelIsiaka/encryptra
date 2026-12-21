@@ -488,8 +488,8 @@ _CLUE_RX = [   # (label, pattern, fewest words that still say something)
         + r"))(?![\w-])")), 1),
     ("Related to someone known", re.compile(
         _fold(r"\b(?i:(?:épouse|mari|fils|mère|père|frère|sœur|veuve|enfant|nièce|neveu)")
-        + r"\s+(?:du|des|de\s+la|de\s+l['’]|d['’]))\s*" + _NOUN_FR + r"(?:\s+(?:du|des|de\s+la|de\s+l['’]|d['’])\s*"
-        + _NOUN_FR + ")?"), 3),   # "épouse du chef du village", "fils de l'imam": a noun, then "du ..." once
+        + r"\s+(?:du|des|de\s+la|de\s+l['’]|d['’]))\s*" + _NOUN_FR + r"(?:\s+(?:du|des|de\s+la|de\s+l['’]|d['’]"
+        + r"|de\s(?!\s*(?:moins|plus)\b))\s*" + _NOUN_FR + ")?"), 3),   # "épouse du chef du village"
     # "femme" and "fille" also mean any woman or girl ("une femme du village"), so only before a role.
     ("Related to someone known", re.compile(_fold(
         r"\b(?i:(?:femme|fille)\s+(?:du|de\s+la|de\s+l['’]|d['’])\s*(?:" + _ROLES_FR + r"|chef))(?![\w-])")), 3),
@@ -523,7 +523,7 @@ _PLACE_WORD = re.compile(r"[^\W\d_][\w'’.\-]*")
 def find_regions(text: str):
     """Yield (start, end, text, label) for countries, states and regions anywhere in the world.
     Names must be capitalised as usual. Names that are also ordinary words or first names ("Delta",
-    "Georgia") count only before a word like "State" or after "from" or "in"."""
+    "Georgia") count only before a word like "State" or after "from", "in", "du" or "dans le"."""
     from .places import PLACES, RISKY  # 5,000 names: loaded on first use
     words = list(_PLACE_WORD.finditer(text))
     i = 0
@@ -541,7 +541,10 @@ def find_regions(text: str):
             nxt = words[j].group(0).rstrip(".") if j < len(words) and text[end:words[j].start()] == " " else ""
             nxt = nxt if nxt in _AREA_WORDS else nxt.capitalize()   # "Delta state", "North East zone"
             before = words[i - 1].group(0).casefold() if i else ""
-            if name in RISKY and nxt not in _AREA_WORDS and before not in ("from", "in"):
+            french = before == "du" or (before == "le" and i > 1 and words[i - 2].group(0).casefold() == "dans")
+            if name in ("Centre", "Plateau", "Lac") and nxt and words[j].group(0)[0].islower():
+                french = False   # "du Centre de santé", "du Plateau technique"
+            if name in RISKY and nxt not in _AREA_WORDS and before not in ("from", "in") and not french:
                 continue
             if nxt in _AREA_WORDS:
                 end = words[j].end() - (words[j].group(0).endswith("."))

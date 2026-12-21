@@ -47,6 +47,20 @@ FR: dict[str, str] = {
          "détruite quand elle n'est plus utile.</p>\n<p><b>Gardez vos clés en sécurité.</b> Sauvegardez-les depuis "
          'les Paramètres. Sans votre mot de passe principal ni sauvegarde, les fichiers protégés ne peuvent pas '
          'être ouverts.</p>\n'),
+    ', 1 area blurred':
+        ', 1 zone floutée',
+    ', {n} areas blurred':
+        ', {n} zones floutées',
+    'Column {n}':
+        'Colonne {n}',
+    ' (locked)':
+        ' (verrouillé)',
+    ' (unlocked)':
+        ' (déverrouillé)',
+    'Note for the AI: the codes in square brackets stand in for private details. In your reply, keep every code '
+    'exactly as written, brackets included, and do not guess what they stand for.':
+        "Note pour l'IA : les codes entre crochets remplacent des informations privées. Dans votre réponse, gardez "
+        "chaque code exactement tel quel, crochets compris, et n'essayez pas de deviner ce qu'il remplace.",
     ' (restored)':
         ' (restauré)',
     ' (safe)':

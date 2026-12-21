@@ -107,7 +107,7 @@ def save_safe_copy(src: Path, out_dir: Path, areas: list[QRect]) -> Path:
     """Write "<name> (safe).jpg" next to the original, which is never changed."""
     src = Path(src)
     suffix = src.suffix.lower() if src.suffix.lower() in _KEEP_TYPE else ".jpg"
-    out = free_path(Path(out_dir) / f"{src.stem} (safe){suffix}")
+    out = free_path(Path(out_dir) / f"{src.stem}{t(' (safe)')}{suffix}")
     if not blurred(load(src), areas).save(str(out), quality=92):
         raise PhotoError(t('{name} could not be saved.', name=out.name))
     return out

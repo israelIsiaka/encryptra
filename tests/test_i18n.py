@@ -144,3 +144,81 @@ def dynamic_strings() -> set[str]:
 def test_text_kept_in_tables_has_french():
     missing = sorted(s for s in dynamic_strings() if s not in FR)
     assert not missing, f"{len(missing)} strings without French:\n" + "\n".join(missing)
+
+
+def test_saved_files_get_french_names(tmp_path):
+    from pypdf import PdfWriter
+    from PySide6.QtGui import QImage
+
+    from encryptra.core import pdflock, photos
+
+    src = tmp_path / "lettre.pdf"
+    writer = PdfWriter()
+    writer.add_blank_page(100, 100)
+    writer.write(src)
+    QImage(20, 20, QImage.Format.Format_RGB32).save(str(tmp_path / "photo.jpg"))
+    in_english = pdflock.lock_pdf(src, tmp_path, "mot de passe")
+    i18n.set_language("fr", save=False)
+    try:
+        locked = pdflock.lock_pdf(src, tmp_path, "mot de passe")
+        names = [locked.name, pdflock.unlock_pdf(locked, tmp_path, ["mot de passe"]).name,
+                 photos.save_safe_copy(tmp_path / "photo.jpg", tmp_path, []).name]
+        assert names == ["lettre (verrouillé).pdf", "lettre (déverrouillé).pdf", "photo (sécurisé).jpg"]
+        # A file locked while the app was in English loses its suffix too.
+        assert pdflock.unlock_pdf(in_english, tmp_path, ["mot de passe"]).stem.startswith("lettre (déverrouillé)")
+    finally:
+        i18n.set_language("en", save=False)
+
+
+def test_note_for_the_ai_is_french_and_removed_on_restore():
+    from encryptra.core.masking import AI_NOTE, restore, with_note
+
+    i18n.set_language("fr", save=False)
+    try:
+        safe = with_note("[PERSON_1] est arrivée.")
+        assert safe.startswith("Note pour l'IA")
+        assert restore(safe, {"PERSON_1": "Awa"}) == ("Awa est arrivée.", 1)
+        assert restore(f"{AI_NOTE}\n\n[PERSON_1]", {"PERSON_1": "Awa"}) == ("Awa", 1)
+    finally:
+        i18n.set_language("en", save=False)
+
+
+def test_sidebar_fits_its_longest_title(tmp_path):
+    from encryptra.app import MainWindow
+    from encryptra.core.vault import Vault
+
+    for code in i18n.LANGUAGES:
+        i18n.set_language(code, save=False)
+        try:
+            bar = MainWindow(Vault(tmp_path / "keys.vault")).sidebar
+            widest = max(bar.fontMetrics().horizontalAdvance(bar.item(i).text()) for i in range(bar.count()))
+            assert bar.width() >= widest + 40, code
+        finally:
+            i18n.set_language("en", save=False)
+
+
+def test_photo_message_is_all_french(tmp_path):
+    from PySide6.QtCore import QRect
+    from PySide6.QtGui import QImage
+
+    from encryptra.ui.photos_page import PhotosPage
+
+    QImage(50, 50, QImage.Format.Format_RGB32).save(str(tmp_path / "p.jpg"))
+    i18n.set_language("fr", save=False)
+    try:
+        page = PhotosPage()
+        page.open_path(tmp_path / "p.jpg")
+        page.canvas.areas = [QRect(0, 0, 9, 9), QRect(20, 20, 9, 9)]
+        page.save()
+        assert page.status.text() == "p (sécurisé).jpg enregistré : informations cachées retirées, 2 zones floutées."
+    finally:
+        i18n.set_language("en", save=False)
+
+
+def test_french_note_is_removed_after_an_ai_retypes_its_punctuation():
+    from encryptra.core.masking import AI_NOTE, restore
+
+    note = FR[AI_NOTE]
+    for changed in (note.replace("'", "’"), note.replace(" :", "\u00a0:"), note.replace(" :", ":"),
+                    note.replace(". ", ".\n")):
+        assert restore(f"{changed}\n\n[PERSON_1]", {"PERSON_1": "Awa"}) == ("Awa", 1)
