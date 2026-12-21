@@ -193,7 +193,7 @@ def test_linux_socket_is_in_the_users_own_folder(monkeypatch):
 
 def test_a_second_launch_hands_over_while_the_language_question_is_open(tmp_path, monkeypatch):
     """Two copies running at once would overwrite each other's saved keys, so the first must listen from the start."""
-    import threading
+    import subprocess
     import time
     import uuid
 
@@ -210,14 +210,17 @@ def test_a_second_launch_hands_over_while_the_language_question_is_open(tmp_path
     qt.window, qt.pending, seen = None, [], []
 
     def question():
-        # On its own thread, like the separate program it is: on Windows the sender waits for this side to read.
-        second = threading.Thread(target=lambda: seen.append(app_module.hand_over_to_running_copy([str(doc)], None)))
-        second.start()
-        deadline = time.monotonic() + 10
-        while (second.is_alive() or not qt.pending) and time.monotonic() < deadline:
+        # A real second program: a thread would share this one's Python lock, and on Windows both would wait.
+        code = ("import sys; from PySide6.QtWidgets import QApplication; from encryptra import app; "
+                "app.server_name = lambda: sys.argv[1]; qt = QApplication([]); "
+                "sys.exit(0 if app.hand_over_to_running_copy([sys.argv[2]]) else 1)")
+        second = subprocess.Popen([sys.executable, "-c", code, app_module.server_name(), str(doc)],
+                                  cwd=Path(__file__).parent.parent)
+        deadline = time.monotonic() + 30
+        while (second.poll() is None or not qt.pending) and time.monotonic() < deadline:
             qt.processEvents()
             time.sleep(0.02)
-        second.join(5)
+        seen.append(second.wait(5) == 0)
         raise Asked
 
     monkeypatch.setattr(app_module, "server_name", lambda: str(tmp_path / "s") if sys.platform == "linux" else name)

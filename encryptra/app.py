@@ -485,11 +485,8 @@ def hand_over_to_running_copy(paths: list[str], mode: str | None = None) -> bool
     if not sock.waitForConnected(500):
         return False
     sock.write(("\n".join(paths + ([f"@{mode}"] if mode else [])) + "\n").encode("utf-8"))
-    while sock.bytesToWrite() and sock.waitForBytesWritten(1000):
-        pass
+    sock.waitForBytesWritten(1000)
     sock.disconnectFromServer()
-    if sock.state() != QLocalSocket.LocalSocketState.UnconnectedState:
-        sock.waitForDisconnected(1000)   # leaving earlier can drop what was sent
     return True
 
 
@@ -505,8 +502,6 @@ def listen_for_other_copies(app: Application) -> QLocalServer:
         buffer = bytearray()
 
         def finish() -> None:
-            buffer.extend(bytes(sock.readAll()))   # Windows can report the end before the last of the data
-            sock.deleteLater()
             lines = bytes(buffer).decode("utf-8", "replace").splitlines()
             files = [Path(line) for line in lines if line.strip() and Path(line).is_file()]
             window = app.window
@@ -527,8 +522,7 @@ def listen_for_other_copies(app: Application) -> QLocalServer:
             window.activateWindow()
         sock.readyRead.connect(lambda: buffer.extend(bytes(sock.readAll())))
         sock.disconnected.connect(finish)
-        if sock.state() == QLocalSocket.LocalSocketState.UnconnectedState:   # the sender has already gone
-            finish()
+        sock.disconnected.connect(sock.deleteLater)
     server.newConnection.connect(accept)
     return server
 
