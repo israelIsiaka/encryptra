@@ -193,6 +193,7 @@ def test_linux_socket_is_in_the_users_own_folder(monkeypatch):
 
 def test_a_second_launch_hands_over_while_the_language_question_is_open(tmp_path, monkeypatch):
     """Two copies running at once would overwrite each other's saved keys, so the first must listen from the start."""
+    import threading
     import time
     import uuid
 
@@ -209,12 +210,14 @@ def test_a_second_launch_hands_over_while_the_language_question_is_open(tmp_path
     qt.window, qt.pending, seen = None, [], []
 
     def question():
-        seen.append(app_module.hand_over_to_running_copy([str(doc)], None))
-        for _ in range(100):
-            if qt.pending:
-                break
+        # On its own thread, like the separate program it is: on Windows the sender waits for this side to read.
+        second = threading.Thread(target=lambda: seen.append(app_module.hand_over_to_running_copy([str(doc)], None)))
+        second.start()
+        deadline = time.monotonic() + 10
+        while (second.is_alive() or not qt.pending) and time.monotonic() < deadline:
             qt.processEvents()
             time.sleep(0.02)
+        second.join(5)
         raise Asked
 
     monkeypatch.setattr(app_module, "server_name", lambda: str(tmp_path / "s") if sys.platform == "linux" else name)
