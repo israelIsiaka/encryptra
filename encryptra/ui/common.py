@@ -13,6 +13,7 @@ from PySide6.QtGui import QDesktopServices, QDragEnterEvent, QDropEvent, QFont, 
 from PySide6.QtWidgets import QFrame, QInputDialog, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from ..core import documents
+from ..i18n import t
 
 APP_NAME = "Encryptra"
 TAGLINE = "Protect the people you serve."
@@ -37,10 +38,10 @@ def read_table_asking(parent: QWidget, path: Path) -> documents.Table | None:
         names = documents.sheet_names(path)
         if len(names) > 1:
             sheet, ok = QInputDialog.getItem(
-                parent, "Choose a Sheet",
-                f"{path.name} has {len(names)} sheets with details in them.\n"
-                "Choose one to open. The others are left out of the result,\n"
-                "so open the file again for each one you need.",
+                parent, t("Choose a Sheet"),
+                t("{name} has {count} sheets with details in them.\n"
+                  "Choose one to open. The others are left out of the result,\n"
+                  "so open the file again for each one you need.", name=path.name, count=len(names)),
                 names, 0, False)
             if not ok:
                 return None
@@ -52,14 +53,14 @@ def page_header(title: str, subtitle: str) -> QWidget:
     lay = QVBoxLayout(box)
     lay.setContentsMargins(0, 0, 0, 8)
     lay.setSpacing(2)
-    t = QLabel(title)
-    t.setObjectName("pageTitle")
-    f = t.font()
+    label = QLabel(title)
+    label.setObjectName("pageTitle")
+    f = label.font()
     f.setPointSizeF(f.pointSizeF() * 1.6)
-    t.setFont(f)
-    t.setAccessibleName(title)
+    label.setFont(f)
+    label.setAccessibleName(title)
     s = hint(subtitle)
-    lay.addWidget(t)
+    lay.addWidget(label)
     lay.addWidget(s)
     return box
 

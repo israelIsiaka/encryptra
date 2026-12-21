@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 
 from ..core import filecrypt, pdflock
 from ..core.vault import KIND_FILE, KIND_PDF, Vault
+from ..i18n import t
 from .common import FILE_MANAGER, SECRET_CLEAR_SECONDS, DropZone, Job, copy_secret, hint, page_header, reveal, run_job
 
 
@@ -43,22 +44,22 @@ class ProtectPage(QWidget):
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(28, 24, 28, 20)
-        lay.addWidget(page_header("Protect files",
-                                  "Encrypt any file, lock PDFs with a password, or open files you protected. "
-                                  "Each file gets its own key, kept in Keys under the file's name."))
+        lay.addWidget(page_header(t("Protect files"),
+                                  t("Encrypt any file, lock PDFs with a password, or open files you protected. "
+                                  "Each file gets its own key, kept in Keys under the file's name.")))
 
-        self.zone = DropZone("Drop files here",
-                             "Files are copied, never changed. Encrypted files end in .encryptra.")
-        choose = QPushButton("Choose Files…")
+        self.zone = DropZone(t("Drop files here"),
+                             t("Files are copied, never changed. Encrypted files end in .encryptra."))
+        choose = QPushButton(t("Choose Files…"))
         choose.clicked.connect(self.choose)
         self.zone.button_row.addWidget(choose)
         self.zone.dropped.connect(self.add_files)
         lay.addWidget(self.zone)
 
         pdf_row = QHBoxLayout()
-        pdf_row.addWidget(QLabel("PDF files:"))
-        self.pdf_lock = QRadioButton("Lock with a password (opens in any PDF reader)")
-        self.pdf_encrypt = QRadioButton("Encrypt (opens only with this app)")
+        pdf_row.addWidget(QLabel(t("PDF files:")))
+        self.pdf_lock = QRadioButton(t("Lock with a password (opens in any PDF reader)"))
+        self.pdf_encrypt = QRadioButton(t("Encrypt (opens only with this app)"))
         self.pdf_lock.setChecked(True)
         group = QButtonGroup(self)
         group.addButton(self.pdf_lock)
@@ -69,7 +70,7 @@ class ProtectPage(QWidget):
         lay.addLayout(pdf_row)
 
         self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels(["File", "Result", "Saved as"])
+        self.table.setHorizontalHeaderLabels([t("File"), t("Result"), t("Saved as")])
         self.table.verticalHeader().hide()
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -86,8 +87,8 @@ class ProtectPage(QWidget):
         self.progress.setMaximumWidth(220)
         self.progress.hide()
         self.status = hint("")
-        self.show_btn = QPushButton(f"Show in {FILE_MANAGER}")
-        self.copy_btn = QPushButton("Copy Key")
+        self.show_btn = QPushButton(t('Show in {FILE_MANAGER}', FILE_MANAGER=t(FILE_MANAGER)))
+        self.copy_btn = QPushButton(t("Copy Key"))
         self.show_btn.clicked.connect(self.show_selected)
         self.copy_btn.clicked.connect(self.copy_selected)
         self.table.itemSelectionChanged.connect(self._update_buttons)
@@ -100,7 +101,7 @@ class ProtectPage(QWidget):
 
     # ---- queue ---------------------------------------------------------------
     def choose(self) -> None:
-        paths, _ = QFileDialog.getOpenFileNames(self, "Choose Files to Protect or Open")
+        paths, _ = QFileDialog.getOpenFileNames(self, t("Choose Files to Protect or Open"))
         if paths:
             self.add_files([Path(p) for p in paths])
 
@@ -108,7 +109,8 @@ class ProtectPage(QWidget):
         skipped = [p.name for p in paths if not p.is_file()]
         self.queue += [p for p in paths if p.is_file()]
         if skipped:
-            self.status.setText("Folders are not supported. Drop the files inside instead: " + ", ".join(skipped))
+            self.status.setText(t("Folders are not supported. Drop the files inside instead: {names}",
+                                   names=", ".join(skipped)))
         self._next()
 
     def _next(self) -> None:
@@ -120,7 +122,7 @@ class ProtectPage(QWidget):
         row = self.table.rowCount()
         self.table.insertRow(row)
         self.table.setItem(row, 0, QTableWidgetItem(path.name))
-        self.table.setItem(row, 1, QTableWidgetItem("Working…"))
+        self.table.setItem(row, 1, QTableWidgetItem(t("Working…")))
         self.table.setItem(row, 2, QTableWidgetItem(""))
         self.rows[row] = {"source": path}
         try:
@@ -136,11 +138,11 @@ class ProtectPage(QWidget):
         out_dir = self._out_dir(path)
         if path.suffix.lower() == filecrypt.SUFFIX:
             if not _readable(path):
-                raise _Skip("Not a file encrypted by Encryptra.")
+                raise _Skip(t("Not a file encrypted by Encryptra."))
             key_id = filecrypt.read_key_id(path)
             entry = self.vault.get(key_id)
             key = base64.b64decode(entry.secret) if entry else self._ask_for_key(row, path, key_id)
-            self._run(row, "Opened", lambda p: filecrypt.decrypt_file(path, out_dir, key, p))
+            self._run(row, t("Opened"), lambda p: filecrypt.decrypt_file(path, out_dir, key, p))
             return
 
         if path.suffix.lower() == ".pdf":
@@ -150,20 +152,20 @@ class ProtectPage(QWidget):
                 raise _Skip(str(exc)) from None
             if locked:
                 passwords = self.vault.find_pdf_password(path)
-                self._run(row, "Unlocked", lambda p: self._unlock_pdf(path, out_dir, passwords))
+                self._run(row, t("Unlocked"), lambda p: self._unlock_pdf(path, out_dir, passwords))
                 return
             if self.pdf_lock.isChecked():
                 password = pdflock.new_password()
                 entry = self.vault.add(KIND_PDF, path.name, secret=password, source=str(path))
                 self.rows[row]["entry"] = entry.id
-                self._run(row, "Locked with a password", lambda p: pdflock.lock_pdf(path, out_dir, password))
+                self._run(row, t("Locked with a password"), lambda p: pdflock.lock_pdf(path, out_dir, password))
                 return
 
         key = filecrypt.new_key()
         # The key is saved before the file is written, so an encrypted file can never exist without its key.
         entry = self.vault.add(KIND_FILE, path.name, secret=base64.b64encode(key).decode(), source=str(path))
         self.rows[row]["entry"] = entry.id
-        self._run(row, "Encrypted", lambda p: filecrypt.encrypt_file(path, out_dir, entry.id, key, p))
+        self._run(row, t("Encrypted"), lambda p: filecrypt.encrypt_file(path, out_dir, entry.id, key, p))
 
     def _unlock_pdf(self, path: Path, out_dir: Path, passwords: list[str]) -> Path:
         try:
@@ -173,17 +175,17 @@ class ProtectPage(QWidget):
 
     def _ask_for_key(self, row: int, path: Path, key_id: str) -> bytes:
         text, ok = QInputDialog.getText(
-            self, "Key Needed",
-            f"No key for {path.name} is saved on this computer.\n"
-            "Paste the key you were given. It starts with ENCRYPTRA1.", QLineEdit.EchoMode.Normal)
+            self, t("Key Needed"),
+            t("No key for {name} is saved on this computer.\nPaste the key you were given. It starts with "
+              "ENCRYPTRA1.", name=path.name), QLineEdit.EchoMode.Normal)
         if not ok or not text.strip():
-            raise _Skip("Skipped: no key.")
+            raise _Skip(t("Skipped: no key."))
         try:
             got_id, key = filecrypt.parse_key(text)
         except ValueError as exc:
             raise _Skip(str(exc)) from None
         if got_id != key_id:
-            raise _Skip("That key belongs to a different file.")
+            raise _Skip(t("That key belongs to a different file."))
         self.rows[row]["import"] = key   # saved to Keys only once it has opened the file
         return key
 
@@ -204,16 +206,17 @@ class ProtectPage(QWidget):
         if message == _NeedPassword.MESSAGE:
             self._retry_pdf_with_typed_password(row)
             return
-        self._finish(row, None, f"Failed: {message}")
+        self._finish(row, None, t("Failed: {message}", message=message))
 
     def _retry_pdf_with_typed_password(self, row: int) -> None:
         path = self.rows[row]["source"]
-        password, ok = QInputDialog.getText(self, "Password Needed",
-                                            f"Enter the password for {path.name}.", QLineEdit.EchoMode.Password)
+        password, ok = QInputDialog.getText(self, t("Password Needed"),
+                                            t("Enter the password for {name}.", name=path.name),
+                                            QLineEdit.EchoMode.Password)
         if not ok or not password:
-            self._finish(row, None, "Skipped: no password.")
+            self._finish(row, None, t("Skipped: no password."))
             return
-        self._run(row, "Unlocked", lambda p: pdflock.unlock_pdf(path, self._out_dir(path), [password]))
+        self._run(row, t("Unlocked"), lambda p: pdflock.unlock_pdf(path, self._out_dir(path), [password]))
 
     def _finish(self, row: int, out: Path | None, message: str) -> None:
         self.busy = False
@@ -245,7 +248,7 @@ class ProtectPage(QWidget):
         self.show_btn.setEnabled("output" in info)
         self.copy_btn.setEnabled(bool(info.get("entry")) and "output" in info)
         entry = self.vault.get(info.get("entry", "")) if info.get("entry") else None
-        self.copy_btn.setText("Copy Password" if entry and entry.kind == KIND_PDF else "Copy Key")
+        self.copy_btn.setText(t("Copy Password") if entry and entry.kind == KIND_PDF else t("Copy Key"))
 
     def show_selected(self) -> None:
         info = self._selected()
@@ -262,8 +265,8 @@ class ProtectPage(QWidget):
         else:
             text = filecrypt.export_key(entry.id, base64.b64decode(entry.secret))
         copy_secret(text)
-        self.status.setText(f"Copied for {SECRET_CLEAR_SECONDS} seconds. Send it separately from the file, "
-                            "for example by phone or SMS.")
+        self.status.setText(t("Copied for {seconds} seconds. Send it separately from the file, for example by "
+                              "phone or SMS.", seconds=SECRET_CLEAR_SECONDS))
 
     def clear(self) -> None:
         self.queue.clear()

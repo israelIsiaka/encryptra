@@ -28,9 +28,11 @@ from PySide6.QtWidgets import (
 from . import __version__, hotkeys
 from .core import documents
 from .core.vault import Vault
+from .i18n import t
 from .ui.common import APP_NAME, STORAGE_NAME, STYLE, TAGLINE
 from .ui.hide_page import HidePage
 from .ui.keys_page import KeysPage
+from .ui.language_dialog import ask_language_if_needed
 from .ui.lock_screen import LockScreen
 from .ui.photos_page import PhotosPage
 from .ui.protect_page import ProtectPage
@@ -84,10 +86,10 @@ class MainWindow(QMainWindow):
         self.sidebar = QListWidget()
         self.sidebar.setObjectName("sidebar")
         self.sidebar.setFixedWidth(190)
-        self.sidebar.setAccessibleName("Sections")
+        self.sidebar.setAccessibleName(t("Sections"))
         self.stack = QStackedWidget()
         for title, page in self.pages:
-            self.sidebar.addItem(title)
+            self.sidebar.addItem(t(title))
             # Not every style makes rows tall enough for the item padding in STYLE; without this the
             # highlight spills onto the next row (seen with Fusion, which Windows and Linux can use).
             self.sidebar.item(self.sidebar.count() - 1).setSizeHint(QSize(0, self.sidebar.fontMetrics().height() + 20))
@@ -144,13 +146,13 @@ class MainWindow(QMainWindow):
         bar = self.menuBar()
         self.unlocked_actions: list[QAction] = []
 
-        file_menu = bar.addMenu("&File")
-        open_a = self._action("&Open File to Hide Details…", self.open_to_hide, QKeySequence.StandardKey.Open)
-        protect_a = self._action("&Protect Files…", self.choose_to_protect, "Ctrl+Shift+O")
-        save_a = self._action("&Save Safe File…", self.hide_page.save_safe, QKeySequence.StandardKey.Save)
-        settings_a = self._action("Se&ttings…", self.open_settings, QKeySequence.StandardKey.Preferences,
+        file_menu = bar.addMenu(t("&File"))
+        open_a = self._action(t("&Open File to Hide Details…"), self.open_to_hide, QKeySequence.StandardKey.Open)
+        protect_a = self._action(t("&Protect Files…"), self.choose_to_protect, QKeySequence("Ctrl+Shift+O"))
+        save_a = self._action(t("&Save Safe File…"), self.hide_page.save_safe, QKeySequence.StandardKey.Save)
+        settings_a = self._action(t("Se&ttings…"), self.open_settings, QKeySequence.StandardKey.Preferences,
                                   QAction.MenuRole.PreferencesRole)
-        quit_a = self._action("&Quit" if sys.platform == "darwin" else "E&xit", QApplication.quit,
+        quit_a = self._action(t("&Quit") if sys.platform == "darwin" else t("E&xit"), QApplication.quit,
                               QKeySequence.StandardKey.Quit, QAction.MenuRole.QuitRole)
         for a in (open_a, protect_a, save_a):
             file_menu.addAction(a)
@@ -160,7 +162,7 @@ class MainWindow(QMainWindow):
         file_menu.addAction(quit_a)
         self.unlocked_actions += [open_a, protect_a, save_a, settings_a]
 
-        edit_menu = bar.addMenu("&Edit")
+        edit_menu = bar.addMenu(t("&Edit"))
         for item in (("&Undo", QKeySequence.StandardKey.Undo, "undo"),
                      ("&Redo", QKeySequence.StandardKey.Redo, "redo"), None,
                      ("Cu&t", QKeySequence.StandardKey.Cut, "cut"),
@@ -171,27 +173,30 @@ class MainWindow(QMainWindow):
                 edit_menu.addSeparator()
                 continue
             text, key, slot = item
-            edit_menu.addAction(self._action(text, lambda _=False, s=slot: self._edit(s), key))
+            edit_menu.addAction(self._action(t(text), lambda _=False, s=slot: self._edit(s), key))
 
-        view_menu = bar.addMenu("&View")
+        view_menu = bar.addMenu(t("&View"))
         for i, (title, _) in enumerate(self.pages):
-            a = self._action(title, lambda _=False, i=i: self.sidebar.setCurrentRow(i), f"Ctrl+{i + 1}")
+            a = self._action(t(title), lambda _=False, i=i: self.sidebar.setCurrentRow(i),
+                             QKeySequence(f"Ctrl+{i + 1}"))
             view_menu.addAction(a)
             self.unlocked_actions.append(a)
 
-        keys_menu = bar.addMenu("&Keys")
-        lock_a = self._action("&Lock Now", lambda: self.lock(auto=False), "Ctrl+L")
-        import_a = self._action("&Import Key…", self.keys_page.import_key)
+        keys_menu = bar.addMenu(t("&Keys"))
+        lock_a = self._action(t("&Lock Now"), lambda: self.lock(auto=False), QKeySequence("Ctrl+L"))
+        import_a = self._action(t("&Import Key…"), self.keys_page.import_key)
         keys_menu.addAction(lock_a)
         keys_menu.addSeparator()
         keys_menu.addAction(import_a)
-        keys_menu.addAction(self._action("&Back Up Keys…", lambda: self.open_settings(tab=2)))
+        keys_menu.addAction(self._action(t("&Back Up Keys…"), lambda: self.open_settings(tab=2)))
         self.unlocked_actions += [lock_a, import_a] + keys_menu.actions()[-1:]
 
-        help_menu = bar.addMenu("&Help")
-        help_menu.addAction(self._action(f"{APP_NAME} &Guide", self.show_guide, QKeySequence.StandardKey.HelpContents))
-        help_menu.addAction(self._action("Take the &Tour", lambda: self.show_tour(offer_stop=False)))
-        help_menu.addAction(self._action(f"&About {APP_NAME}", self.show_about, role=QAction.MenuRole.AboutRole))
+        help_menu = bar.addMenu(t("&Help"))
+        help_menu.addAction(self._action(t("{app} &Guide", app=APP_NAME), self.show_guide,
+                                         QKeySequence.StandardKey.HelpContents))
+        help_menu.addAction(self._action(t("Take the &Tour"), lambda: self.show_tour(offer_stop=False)))
+        help_menu.addAction(self._action(t("&About {app}", app=APP_NAME), self.show_about,
+                                         role=QAction.MenuRole.AboutRole))
 
     def _edit(self, slot: str) -> None:
         w = QApplication.focusWidget()
@@ -209,8 +214,8 @@ class MainWindow(QMainWindow):
         # ponytail: expiry is checked at unlock only; auto-lock means the app is rarely open a whole day.
         gone = self.vault.purge_expired()
         if gone:
-            names = ", ".join(gone[:5]) + (f" and {len(gone) - 5} more" if len(gone) > 5 else "")
-            self.keys_page.status.setText(f"Keys past their delete date were destroyed: {names}.")
+            names = ", ".join(gone[:5]) + (t(" and {n} more", n=len(gone) - 5) if len(gone) > 5 else "")
+            self.keys_page.status.setText(t('Keys past their delete date were destroyed: {names}.', names=names))
         self.keys_page.reload()
         self.restore_page.reload_sessions()
         self.sidebar.setCurrentRow(0)
@@ -230,7 +235,7 @@ class MainWindow(QMainWindow):
 
     def show_tour(self, offer_stop: bool = True) -> None:
         tour = Tour(self, offer_stop)
-        tour.section.connect(lambda name: self.sidebar.setCurrentRow([t for t, _ in self.pages].index(name)))
+        tour.section.connect(lambda name: self.sidebar.setCurrentRow([title for title, _ in self.pages].index(name)))
         tour.exec()
         self.sidebar.setCurrentRow(0)
 
@@ -241,13 +246,13 @@ class MainWindow(QMainWindow):
         if self.protect_page.busy or QApplication.activeModalWidget() is not None:
             self.idle.start(60_000)
             if not auto:
-                self.protect_page.status.setText("The app will lock when the current files are finished.")
+                self.protect_page.status.setText(t("The app will lock when the current files are finished."))
             return
         for page in (self.hide_page, self.restore_page, self.protect_page, self.photos_page, self.keys_page):
             page.clear()
         self.popup.close()
         self.vault.lock()
-        self.lock_screen.reset("Locked after a period of no activity. Open text was cleared for privacy."
+        self.lock_screen.reset(t("Locked after a period of no activity. Open text was cleared for privacy.")
                                if auto else "")
         self._set_locked(True)
 
@@ -314,8 +319,8 @@ class MainWindow(QMainWindow):
 
     def warn_shortcuts(self, problems: list[str]) -> None:
         if problems:
-            QMessageBox.warning(self, "Shortcut Not Available",
-                                "\n\n".join(problems) + "\n\nChoose another one in Settings › Shortcuts.")
+            QMessageBox.warning(self, t("Shortcut Not Available"),
+                                "\n\n".join(problems) + "\n\n" + t("Choose another one in Settings › Shortcuts."))
 
     def _show_tray(self, on: dict[str, str]) -> None:
         """While shortcuts are on, the app keeps running in the menu bar or notification area."""
@@ -333,14 +338,14 @@ class MainWindow(QMainWindow):
             self.tray.setContextMenu(QMenu(self))
         menu = self.tray.contextMenu()
         menu.clear()
-        for action, title in ((HIDE, "Hide Copied Text"), (RESTORE, "Restore Copied Text")):
+        for action, title in ((HIDE, t("Hide Copied Text")), (RESTORE, t("Restore Copied Text"))):
             a = menu.addAction(f"{title}    {on[action]}" if action in on else title)
             a.triggered.connect(lambda _=False, m=action: self.popup.start(m))
         menu.addSeparator()
-        menu.addAction(f"Open {APP_NAME}").triggered.connect(self.show_window)
-        menu.addAction("Lock Now").triggered.connect(lambda: self.lock(auto=False))
+        menu.addAction(t("Open {app}", app=APP_NAME)).triggered.connect(self.show_window)
+        menu.addAction(t("Lock Now")).triggered.connect(lambda: self.lock(auto=False))
         menu.addSeparator()
-        menu.addAction("Quit" if sys.platform == "darwin" else "Exit").triggered.connect(QApplication.quit)
+        menu.addAction(t("Quit") if sys.platform == "darwin" else t("Exit")).triggered.connect(QApplication.quit)
         self.tray.show()
 
     def show_window(self) -> None:
@@ -350,18 +355,19 @@ class MainWindow(QMainWindow):
 
     def show_guide(self) -> None:
         box = QMessageBox(self)
-        box.setWindowTitle(f"{APP_NAME} Guide")
+        box.setWindowTitle(t("{app} Guide", app=APP_NAME))
         box.setTextFormat(Qt.TextFormat.RichText)
-        box.setText(GUIDE)
+        box.setText(t(GUIDE))
         box.exec()
 
     def show_about(self) -> None:
-        QMessageBox.about(self, f"About {APP_NAME}",
-                          f"<h3>{APP_NAME}</h3><p>{TAGLINE}</p><p>Version {__version__}</p>"
-                          "<p>Hide personal details before using AI tools, and protect files with "
-                          "their own keys. Everything happens on this computer.</p>"
-                          "<p>Free for everyone, including non-profit organisations. Open source under the "
-                          "GNU General Public License v3.<br>© 2026 Israel Isiaka</p>")
+        QMessageBox.about(self, t("About {app}", app=APP_NAME),
+                          t("<h3>{app}</h3><p>{tagline}</p><p>Version {version}</p>"
+                              "<p>Hide personal details before using AI tools, and protect files with "
+                              "their own keys. Everything happens on this computer.</p>"
+                              "<p>Free for everyone, including non-profit organisations. Open source under the "
+                              "GNU General Public License v3.<br>© 2026 Israel Isiaka</p>",
+                            app=APP_NAME, tagline=t(TAGLINE), version=__version__))
 
     def closeEvent(self, event) -> None:
         if self.tray is not None and self.tray.isVisible() and not self.quitting:
@@ -371,14 +377,14 @@ class MainWindow(QMainWindow):
             prefs = QSettings()
             if not prefs.value("shortcuts/told", False, type=bool):
                 prefs.setValue("shortcuts/told", True)
-                where = "menu bar" if sys.platform == "darwin" else "notification area"
-                self.tray.showMessage(APP_NAME, f"Still running in the {where} so your shortcuts keep working. "
-                                      "Choose Quit there to close it fully.")
+                where = t("menu bar") if sys.platform == "darwin" else t("notification area")
+                self.tray.showMessage(APP_NAME, t("Still running in the {where} so your shortcuts keep working. "
+                                                  "Choose Quit there to close it fully.", where=where))
             return
         if self.vault.unlocked and self.hide_page.has_work():
-            answer = QMessageBox.question(self, f"Quit {APP_NAME}?",
-                                          "The text in Hide Details will be cleared. Copied or saved safe "
-                                          "versions can still be restored later.")
+            answer = QMessageBox.question(self, t("Quit {app}?", app=APP_NAME),
+                                          t("The text in Hide Details will be cleared. Copied or saved safe "
+                                          "versions can still be restored later."))
             if answer != QMessageBox.StandardButton.Yes:
                 self.quitting = False
                 event.ignore()
@@ -511,9 +517,9 @@ def listen_for_other_copies(window: MainWindow) -> QLocalServer:
 def report_unexpected_error(exc_type, exc, tb) -> None:
     traceback.print_exception(exc_type, exc, tb)
     if QApplication.instance() is not None:
-        QMessageBox.critical(None, "Something Went Wrong",
-                             f"The last action did not finish.\n\n{exc}\n\n"
-                             "Your saved keys are not affected. If this keeps happening, restart the app.")
+        QMessageBox.critical(None, t("Something Went Wrong"),
+                             t("The last action did not finish.\n\n{exc}\n\nYour saved keys are not affected. If "
+                               "this keeps happening, restart the app.", exc=exc))
 
 
 def vault_path() -> Path:
@@ -544,6 +550,7 @@ def main() -> int:
         app.setWindowIcon(QIcon(str(icon)))
     app.setStyleSheet(STYLE)
 
+    ask_language_if_needed()
     window = MainWindow(Vault(vault_path()))
     app.window = window
     app.installEventFilter(ActivityWatcher(window))

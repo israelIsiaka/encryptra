@@ -24,6 +24,8 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from ..i18n import t
+
 MAGIC = b"ECR1"
 SUFFIX = ".encryptra"
 CHUNK = 1024 * 1024
@@ -45,7 +47,7 @@ def read_key_id(path: Path) -> str:
     with open(path, "rb") as f:
         header = f.read(HEADER_LEN)
     if len(header) < HEADER_LEN or header[:4] != MAGIC:
-        raise DecryptError("This is not a file encrypted by Encryptra.")
+        raise DecryptError(t("This is not a file encrypted by Encryptra."))
     return header[4:20].hex()
 
 
@@ -106,22 +108,23 @@ def decrypt_file(src: Path, out_dir: Path, key: bytes, progress: Progress = None
     with open(src, "rb") as fin:
         header = fin.read(HEADER_LEN)
         if len(header) < HEADER_LEN or header[:4] != MAGIC:
-            raise DecryptError("This is not a file encrypted by Encryptra.")
+            raise DecryptError(t("This is not a file encrypted by Encryptra."))
         prefix = header[20:]
 
         def take(index: int) -> tuple[bytes, bool]:
             size_raw = fin.read(4)
             if len(size_raw) < 4:
-                raise DecryptError("The file is incomplete. It may have been cut short while copying.")
+                raise DecryptError(t("The file is incomplete. It may have been cut short while copying."))
             size = struct.unpack(">I", size_raw)[0]
             if size > CHUNK + 16:
-                raise DecryptError("The file is damaged.")
+                raise DecryptError(t("The file is damaged."))
             sealed = fin.read(size)
             last = not fin.peek(1)   # nothing after this record
             try:
                 return aes.decrypt(_nonce(prefix, index), sealed, _aad(header, index, last)), last
             except InvalidTag:
-                raise DecryptError("The key does not match, or the file was changed after it was encrypted.") from None
+                raise DecryptError(
+                    t("The key does not match, or the file was changed after it was encrypted.")) from None
 
         meta, _ = take(0)
         name = _safe_name(json.loads(meta).get("name", ""))
@@ -157,8 +160,8 @@ def export_key(key_id: str, key: bytes) -> str:
 def parse_key(text: str) -> tuple[str, bytes]:
     parts = text.strip().split(":")
     if len(parts) != 3 or parts[0] != "ENCRYPTRA1":
-        raise ValueError("This is not an Encryptra key. It should start with ENCRYPTRA1.")
+        raise ValueError(t("This is not an Encryptra key. It should start with ENCRYPTRA1."))
     key_id, key = parts[1], bytes.fromhex(parts[2])
     if len(bytes.fromhex(key_id)) != 16 or len(key) != 32:
-        raise ValueError("This key is incomplete. Copy the whole line and try again.")
+        raise ValueError(t("This key is incomplete. Copy the whole line and try again."))
     return key_id, key

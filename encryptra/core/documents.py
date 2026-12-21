@@ -14,6 +14,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..i18n import t
 from .masking import Detector
 
 TEXT_TYPES = {".txt", ".md"}
@@ -88,7 +89,7 @@ def sheet_names(path: Path) -> list[str]:
         finally:
             wb.close()
     except Exception as exc:  # openpyxl raises many types for damaged files
-        raise FileReadError(f"{path.name} could not be read: {exc}") from None
+        raise FileReadError(t('{name} could not be read: {exc}', name=path.name, exc=exc)) from None
 
 
 def read_table(path: Path, sheet: str | None = None) -> Table:
@@ -97,7 +98,7 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
     if path.suffix.lower() == ".xlsx" and sheet is None:
         sheet = next(iter(sheet_names(path)), None)
         if sheet is None:
-            raise FileReadError(f"{path.name} is empty.")
+            raise FileReadError(t('{name} is empty.', name=path.name))
     try:
         if path.suffix.lower() == ".xlsx":
             from openpyxl import load_workbook
@@ -114,10 +115,10 @@ def read_table(path: Path, sheet: str | None = None) -> Table:
                 dialect = csv.excel
             grid = list(csv.reader(io.StringIO(text), dialect))
     except Exception as exc:  # openpyxl and csv raise many types for damaged files
-        raise FileReadError(f"{path.name} could not be read: {exc}") from None
+        raise FileReadError(t('{name} could not be read: {exc}', name=path.name, exc=exc)) from None
     grid = [r for r in grid if any(c.strip() for c in r)]
     if not grid:
-        raise FileReadError(f"{path.name} is empty.")
+        raise FileReadError(t('{name} is empty.', name=path.name))
     width = max(len(r) for r in grid)
     headers = [h.strip() or f"Column {i + 1}" for i, h in enumerate(grid[0] + [""] * (width - len(grid[0])))]
     rows = [r + [""] * (width - len(r)) for r in grid[1:]]
@@ -246,7 +247,7 @@ def read_docx_text(path: Path) -> str:
     try:
         doc = Document(str(path))
     except Exception as exc:
-        raise FileReadError(f"{Path(path).name} could not be read: {exc}") from None
+        raise FileReadError(t('{name} could not be read: {exc}', name=Path(path).name, exc=exc)) from None
     return "\n".join(p.text for p in _docx_paragraphs(doc))
 
 
@@ -298,8 +299,8 @@ def read_pdf_text(path: Path) -> str:
         reader = PdfReader(str(path))
         # Many PDFs are encrypted only to stop editing, with an empty password to open them.
         if reader.is_encrypted and not reader.decrypt(""):
-            raise FileReadError(f"{path.name} is locked with a password. Open it in a PDF reader, save a copy "
-                                "without the password, then open that copy here.")
+            raise FileReadError(t("{name} is locked with a password. Open it in a PDF reader, save a copy without "
+                                  "the password, then open that copy here.", name=path.name))
         text = "\n\n".join((page.extract_text() or "").strip() for page in reader.pages)
         # PDFs often store "fi" and "fl" as one ligature character, which would hide names like "Rufai".
         text = unicodedata.normalize("NFKC", text)
@@ -311,10 +312,10 @@ def read_pdf_text(path: Path) -> str:
     except FileReadError:
         raise
     except Exception as exc:  # pypdf raises many types for damaged files
-        raise FileReadError(f"{path.name} could not be read: {exc}") from None
+        raise FileReadError(t('{name} could not be read: {exc}', name=path.name, exc=exc)) from None
     if not text.strip():
-        raise FileReadError(f"{path.name} has no text this app can read. It may be a scan or a photo of a page. "
-                            "Hide details in it with Safe Photos, or type the text out.")
+        raise FileReadError(t("{name} has no text this app can read. It may be a scan or a photo of a page. Hide "
+                              "details in it with Safe Photos, or type the text out.", name=path.name))
     return text
 
 
@@ -326,4 +327,4 @@ def load_any_text(path: Path) -> str:
         return read_docx_text(path)
     if suffix in TEXT_TYPES:
         return read_text_file(path)
-    raise FileReadError(f"{Path(path).name}: this type of file is not supported here.")
+    raise FileReadError(t('{name}: this type of file is not supported here.', name=Path(path).name))

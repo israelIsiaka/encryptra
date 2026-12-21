@@ -167,3 +167,66 @@ def test_a_name_wins_over_a_place():
     from encryptra.core.masking import Detector
     found = [(d.text, d.kind) for d in Detector().find("Mrs Georgia Okafor visited Georgia Street.")]
     assert ("Georgia Okafor", "PERSON") in found
+
+
+# French case notes (Benin, and francophone NGOs elsewhere): protected topics and identifying descriptions.
+@pytest.mark.parametrize("text, word, topic", [
+    ("Elle est séropositive depuis 2019.", "séropositive", "Health"),
+    ("Elle est seropositive depuis 2019.", "seropositive", "Health"),      # typed without accents
+    ("Test VIH fait hier.", "VIH", "Health"),
+    ("Elle est enceinte de six mois.", "enceinte", "Health"),
+    ("Il est sourd et aveugle.", "aveugle", "Health"),
+    ("Une femme musulmane de 30 ans.", "musulmane", "Religion or belief"),
+    ("Elle est peule.", "peule", "Ethnic origin"),
+    ("Une demandeuse d'asile arrivée en mars.", "demandeuse d'asile", "Immigration status"),
+    ("Elle a été violée.", "violée", "Violence and abuse"),
+    ("Elle signale des violences conjugales.", "violences conjugales", "Violence and abuse"),
+    ("Il est homosexuel.", "homosexuel", "Sexual life or orientation"),
+    ("Son mari est en prison.", "en prison", "Criminal record"),
+    ("Il est membre du syndicat.", "syndicat", "Trade union"),
+    ("Ses empreintes digitales ont été prises.", "empreintes digitales", "Biometric or genetic"),
+    ("Elle a le sida depuis 2015.", "sida", "Health"),                      # French writes it in lowercase
+    ("Il est vih positif.", "vih", "Health"),
+    ("Elle a été arrêtée hier.", "a été arrêtée", "Criminal record"),
+    ("Sa fille a été enlevée en mars.", "a été enlevée", "Violence and abuse"),
+    ("Elle a été violee.", "violee", "Violence and abuse"),
+])
+def test_french_protected_topics(text, word, topic):
+    from encryptra.core.pii import find_sensitive
+    assert (word, topic) in {(w, t) for _, _, w, t in find_sensitive(text)}
+
+
+@pytest.mark.parametrize("text, clue, label", [
+    ("C'est la seule femme aveugle du camp.", "la seule femme aveugle du camp", "Only one of a kind"),
+    ("Elle est l'épouse du chef du village.", "épouse du chef du village", "Related to someone known"),
+    ("Le fils de l'imam est venu.", "fils de l'imam", "Related to someone known"),
+    ("Nous avons vu le chef du village.", "le chef du village", "Role in the community"),
+    ("Nous avons vu le pretre.", "le pretre", "Role in the community"),     # typed without accents
+    ("Elle est l'epouse du chef du village.", "epouse du chef du village", "Related to someone known"),
+    ("C'est la fille de l'imam.", "fille de l'imam", "Related to someone known"),
+    ("Une femme âgée de 34 ans.", "34 ans", "Age"),
+])
+def test_french_identifying_descriptions(text, clue, label):
+    from encryptra.core.pii import find_clues
+    assert (clue, label) in {(v, lab) for _, _, v, lab in find_clues(text)}
+
+
+@pytest.mark.parametrize("text", [
+    "Elle a rendez-vous avec le chef de projet.",       # an ordinary job, not a community role
+    "La réunion est prévue lundi au bureau.",
+    "Il a vu la seule.",                                # too short to say anything
+    # Everyday meanings of words that can also be sensitive:
+    "Une femme du village est venue chercher du riz.",  # femme = woman
+    "La fille du voisin est venue.",                    # fille = girl
+    "Elle s'est arrêtée au marché pour acheter du riz.",  # stopped
+    "Ils ont tenu la réunion dans l'enceinte du camp.",   # the compound
+    "Il a enlevé ses chaussures.",                      # took off
+    "Il ne faut pas violer la loi.",
+    "Il viole le règlement du camp.",
+    "La route est condamnée depuis la pluie.",          # closed
+    "Un examen diagnostique est prévu.",
+    "She bought an ewe and her lamb.",                  # English "ewe" must not match the Ewé people
+])
+def test_ordinary_french_is_left_alone(text):
+    from encryptra.core.pii import find_clues, find_sensitive
+    assert not list(find_sensitive(text)) and not list(find_clues(text))

@@ -12,6 +12,7 @@ from pathlib import Path
 from pypdf import PdfReader, PdfWriter
 from pypdf.errors import PdfReadError
 
+from ..i18n import t
 from .filecrypt import free_path
 
 # No 0/O, 1/l/I: passwords are often read out over the phone.
@@ -31,7 +32,7 @@ def _reader(src: Path) -> PdfReader:
     try:
         return PdfReader(str(src))
     except (PdfReadError, OSError, ValueError) as exc:
-        raise PdfError(f"This PDF could not be read: {exc}") from None
+        raise PdfError(t('This PDF could not be read: {exc}', exc=exc)) from None
 
 
 def is_locked(src: Path) -> bool:
@@ -41,7 +42,7 @@ def is_locked(src: Path) -> bool:
 def lock_pdf(src: Path, out_dir: Path, password: str) -> Path:
     reader = _reader(src)
     if reader.is_encrypted:
-        raise PdfError("This PDF already has a password.")
+        raise PdfError(t("This PDF already has a password."))
     writer = PdfWriter(clone_from=reader)
     # Owner password is separate and random, so the open password cannot be used to lift restrictions.
     writer.encrypt(user_password=password, owner_password=secrets.token_urlsafe(24), algorithm="AES-256")
@@ -54,9 +55,9 @@ def lock_pdf(src: Path, out_dir: Path, password: str) -> Path:
 def unlock_pdf(src: Path, out_dir: Path, passwords: list[str]) -> Path:
     reader = _reader(src)
     if not reader.is_encrypted:
-        raise PdfError("This PDF does not have a password.")
+        raise PdfError(t("This PDF does not have a password."))
     if not any(reader.decrypt(p) for p in passwords if p):
-        raise PdfError("None of the saved passwords open this PDF.")
+        raise PdfError(t("None of the saved passwords open this PDF."))
     writer = PdfWriter(clone_from=reader)
     stem = Path(src).stem.removesuffix(" (locked)")
     out = free_path(Path(out_dir) / f"{stem} (unlocked).pdf")

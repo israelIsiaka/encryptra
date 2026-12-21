@@ -353,13 +353,109 @@ SENSITIVE: dict[str, list[str]] = {
     "Trade union": ["trade union", "union member", "NLC", "ASUU"],
 }
 
+# The same topics in French, for francophone case notes (Benin, Togo, Senegal, Cameroon, Côte d'Ivoire, France).
+# Feminine and plural forms are listed: French words change with the person.
+SENSITIVE_FR: dict[str, list[str]] = {
+    "Health": [
+        "VIH", "SIDA", "séropositif", "séropositive", "séropositifs", "antirétroviral", "antirétroviraux",
+        "tuberculose", "hépatite", "choléra", "paludisme grave", "enceinte", "grossesse", "fausse couche",
+        "avortement", "mort-né", "fistule obstétricale", "drépanocytose", "drépanocytaire", "IST", "syphilis",
+        "gonorrhée", "cancer", "diabète", "diabétique", "épilepsie", "épileptique", "diagnostiqué",
+        "diagnostiquée", "handicap", "handicapé", "handicapée", "aveugle", "aveugles", "malvoyant", "malvoyante",
+        "sourd", "sourde", "malentendant", "malentendante", "amputé", "amputée", "fauteuil roulant",
+        "santé mentale", "dépression", "dépressive", "dépressif", "anxiété", "stress post-traumatique",
+        "traumatisme", "psychiatrique", "psychose", "schizophrénie", "schizophrène", "bipolaire", "suicide",
+        "suicidaire", "tentative de suicide", "automutilation", "toxicomanie", "addiction",
+        "malnutrition", "malnutri", "malnutrie", "démence", "autisme", "autiste", "dialyse", "chimiothérapie",
+        "infertilité", "stérilité", "trisomie", "infirmité motrice cérébrale", "AVC",
+    ],
+    "Sexual life or orientation": [
+        "gay", "gays", "lesbienne", "lesbiennes", "bisexuel", "bisexuelle", "transgenre", "homosexuel",
+        "homosexuelle", "homosexuels", "orientation sexuelle", "identité de genre", "travailleuse du sexe",
+        "travailleur du sexe", "travail du sexe", "prostitution", "prostituée", "non binaire", "non-binaire",
+        "femme trans", "homme trans", "même sexe", "intersexe",
+    ],
+    "Violence and abuse": [
+        "viol", "violée", "violé", "agression sexuelle", "abus sexuel", "abus sexuels",
+        "violences sexuelles", "violence sexuelle", "attouchements", "inceste", "MGF", "excision", "excisée",
+        "mutilation génitale", "mutilations génitales", "violence conjugale", "violences conjugales",
+        "violence domestique", "violences domestiques", "VBG", "violences basées sur le genre",
+        "violence basée sur le genre", "mariage forcé", "mariage précoce", "mariage d'enfants",
+        "traite des êtres humains",
+        "victime de traite", "travail des enfants", "a été enlevée", "a été enlevé", "enlèvement",
+        "kidnappée", "kidnappé", "torture",
+        "torturé", "torturée", "survivante", "maltraitance",
+    ],
+    "Religion or belief": [
+        "musulman", "musulmane", "musulmans", "chrétien", "chrétienne", "chrétiens", "catholique", "protestant",
+        "protestante", "pentecôtiste", "évangélique", "islam", "islamique", "christianisme", "chiite", "sunnite",
+        "athée", "religion traditionnelle", "vaudou", "vodoun", "apostat", "apostate", "juif", "juive",
+        "judaïsme", "orthodoxe", "copte", "hindou", "hindoue", "bouddhiste", "témoin de Jéhovah",
+    ],
+    "Ethnic origin": [
+        "Peul", "Peule", "Peuls", "Peulh", "Haoussa", "Yorouba", "Fon", "Adja", "Bariba", "Dendi", "Goun",
+        "Ewé", "Wolof", "Sérère", "Diola", "Toucouleur", "Bambara", "Malinké", "Soninké", "Mossi", "Touareg",
+        "Kanouri", "Bamiléké", "Béti", "Baoulé", "Dioula", "ethnie", "ethnique", "tribu", "tribal",
+        "Roms", "Tsigane", "gitan", "gitane", "Kurde", "Amazigh", "Berbère", "Ouïghour", "minorité ethnique",
+        "origine ethnique",
+    ],
+    "Political opinion": [
+        "parti politique", "membre du parti", "militant", "militante", "manifestant", "manifestante",
+        "opposant", "opposante", "séparatiste",
+    ],
+    "Criminal record": [
+        "a été arrêtée", "a été arrêté", "ont été arrêtés", "condamné à", "condamnée à", "condamnation",
+        "en prison", "prisonnier",
+        "prisonnière", "détenu", "détenue", "détention", "garde à vue", "casier judiciaire", "inculpé",
+        "inculpée", "liberté conditionnelle", "libéré sous caution", "ex-détenu", "ex-combattant", "djihadiste",
+        "jihadiste",
+    ],
+    "Immigration status": [
+        "asile", "demandeur d'asile", "demandeuse d'asile", "demandeurs d'asile", "statut de réfugié",
+        "sans papiers", "sans-papiers", "apatride",
+        "migrant irrégulier", "migrante irrégulière", "déplacé interne", "déplacée interne", "déplacés internes",
+        "titre de séjour", "protection subsidiaire", "transfert Dublin", "centre de rétention", "débouté",
+        "déboutée", "OQTF",
+    ],
+    "Biometric or genetic": [
+        "empreintes digitales", "empreinte digitale", "biométrique", "biométriques", "scan de l'iris",
+        "reconnaissance faciale", "ADN", "génétique", "groupe sanguin", "génotype",
+    ],
+    "Trade union": ["syndicat", "syndicaliste", "syndiqué", "syndiquée"],
+}
+
+# Typed without accents too: "seropositive" for "séropositive".
+_BARE = {"à": "a", "â": "a", "ç": "c", "é": "e", "è": "e", "ê": "e", "ë": "e", "î": "i", "ï": "i", "ô": "o",
+         "û": "u", "ù": "u", "ü": "u", "œ": "oe"}
+
+
+# Without its accent these are other words: "viole" (breaks a rule), "diagnostique" (a test), English "ewe".
+_KEEP_ACCENT = {"violé", "diagnostiqué", "Ewé"}
+
+
+def _fold(pattern: str) -> str:
+    """Let a regex written with French accents also match the same word typed without them."""
+    for accented, bare in _BARE.items():
+        pattern = pattern.replace(accented, f"(?:{accented}|{bare})")
+    return pattern
+
+
+def _loose(word: str) -> str:
+    out = re.escape(word).replace("'", "['’]")
+    return out if word in _KEEP_ACCENT else _fold(out)
+
+
 _SENSITIVE_RX = [
-    (topic, re.compile(r"(?<![\w-])(?:" + "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    (topic, re.compile(r"(?<![\w-])(?:" + "|".join(_loose(w) for w in sorted(words, key=len, reverse=True))
                        + r")(?![\w-])", re.IGNORECASE))
-    for topic, words in SENSITIVE.items()
+    for topic, words in ((t, SENSITIVE[t] + SENSITIVE_FR.get(t, [])) for t in SENSITIVE)
 ]
 # Short capitalised acronyms (TB, ARV, APC) only count when written in capitals.
-_ACRONYMS = {w for words in SENSITIVE.values() for w in words if w.isupper() and len(w) <= 5}
+# French writes "sida" and "vih" in lowercase too.
+_ACRONYMS = {w for table in (SENSITIVE, SENSITIVE_FR) for words in table.values() for w in words
+             if w.isupper() and len(w) <= 5} - {"SIDA", "VIH"}
+# "l'enceinte du camp" is the camp's compound, not a pregnancy.
+_NOT_AFTER = {"enceinte": re.compile(r"\bl['’]\s*$", re.IGNORECASE)}
 
 
 # Descriptions that can point to one person even with the name hidden: "the only blind woman in the camp",
@@ -370,7 +466,12 @@ _ROLES = (r"village head|ward head|district head|community leader|traditional ru
           r"youth leader|women leader|camp chairman|camp leader|block leader|zone leader|midwife")
 # Trigger words in any case; the words after them lowercase only, so a following name ("Kano Clinic")
 # is left to the name finder instead of being swallowed into the description.
-_WORDS = r"(?:\s+[a-z'’-]+)"
+_WORDS = r"(?:\s+[a-zà-öø-ÿœ'’-]+)"
+_NOUN_FR = r"[a-zà-öø-ÿœ-]+"
+_ROLES_FR = (r"chef du village|chef de village|chef de quartier|chef de canton|chef traditionnel|chef de la communauté|"
+             r"roi|imam|pasteur|prêtre|curé|directeur de l['’]école|directrice de l['’]école|sage-femme|"
+             r"président du camp|présidente du camp|responsable du camp|délégué du camp|déléguée du camp|"
+             r"présidente des femmes|président des jeunes|conseiller municipal|conseillère municipale|maire")
 _CLUE_RX = [   # (label, pattern, fewest words that still say something)
     ("Only one of a kind", re.compile(
         r"\b(?i:the only|the one (?:who|that)|the (?:woman|man|girl|boy|lady|child|widow) who)"
@@ -379,13 +480,27 @@ _CLUE_RX = [   # (label, pattern, fewest words that still say something)
     ("Related to someone known", re.compile(
         r"\b(?i:(?:wife|husband|son|daughter|mother|father|brother|sister|widow|child|niece|nephew)\s+of\s+the)"
         + _WORDS + "{1,3}"), 3),
+    ("Only one of a kind", re.compile(
+        r"\b(?i:la seule|le seul|l['’]unique|la (?:femme|fille|veuve|dame) qui"
+        r"|l['’](?:homme|enfant) qui|le (?:garçon) qui)" + _WORDS + "{1,5}"), 3),
+    ("Role in the community", re.compile(_fold(
+        r"(?<![\w'’])(?i:(?:(?:le|la|notre|leur|un ancien|une ancienne)\s+|l['’])(?:" + _ROLES_FR
+        + r"))(?![\w-])")), 1),
+    ("Related to someone known", re.compile(
+        _fold(r"\b(?i:(?:épouse|mari|fils|mère|père|frère|sœur|veuve|enfant|nièce|neveu)")
+        + r"\s+(?:du|des|de\s+la|de\s+l['’]|d['’]))\s*" + _NOUN_FR + r"(?:\s+(?:du|des|de\s+la|de\s+l['’]|d['’])\s*"
+        + _NOUN_FR + ")?"), 3),   # "épouse du chef du village", "fils de l'imam": a noun, then "du ..." once
+    # "femme" and "fille" also mean any woman or girl ("une femme du village"), so only before a role.
+    ("Related to someone known", re.compile(_fold(
+        r"\b(?i:(?:femme|fille)\s+(?:du|de\s+la|de\s+l['’]|d['’])\s*(?:" + _ROLES_FR + r"|chef))(?![\w-])")), 3),
     # An age narrows down who someone is (HIPAA counts ages over 89 as identifiers). "She is 34" is left alone.
     ("Age", re.compile(r"(?i:\b(?:aged|age:)\s*\d{1,3}\b"                                 # aged 34, age: 34
                        r"|\b\d{1,3}[-\s](?:years?|yrs?)[-\s]old\b|\b\d{1,3}\s?(?:y/o|yo)\b"     # 34-year-old
                        r"|\b\d{1,3}\s+(?:ans|Jahre\s+alt|años|anni|jaar\s+oud|anos|lat)\b)"), 1),   # 34 ans, 34 años
 ]
 # Small words a description should not end on: "the only blind woman in" stops before "in".
-_CLUE_TAIL = re.compile(r"(?:\s+(?:in|at|on|of|from|to|with|and|or|who|that|the|a|an|is|was|has|had|her|his))+$",
+_CLUE_TAIL = re.compile(r"(?:\s+(?:in|at|on|of|from|to|with|and|or|who|that|the|a|an|is|was|has|had|her|his"
+                        r"|du|de|des|la|le|les|à|au|aux|dans|et|ou|qui|que|est|a|son|sa|ses|un|une))+$",
                         re.IGNORECASE)
 
 
@@ -453,5 +568,8 @@ def find_sensitive(text: str):
         for m in rx.finditer(text):
             word = m.group(0)
             if word.upper() in _ACRONYMS and not word.isupper():
+                continue
+            after = _NOT_AFTER.get(word.lower())
+            if after and after.search(text, 0, m.start()):
                 continue
             yield m.start(), m.end(), word, topic

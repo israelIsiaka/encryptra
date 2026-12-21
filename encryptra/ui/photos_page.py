@@ -9,9 +9,10 @@ from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from ..core import photos
+from ..i18n import t
 from .common import FILE_MANAGER, DropZone, error_label, hint, page_header, primary, reveal
 
-PHOTO_FILTER = "Photos (" + " ".join(f"*{s}" for s in sorted(photos.SUPPORTED)) + ");;All files (*)"
+PHOTO_TYPES = " ".join(f"*{s}" for s in sorted(photos.SUPPORTED))
 
 
 class PhotoCanvas(QWidget):
@@ -28,7 +29,7 @@ class PhotoCanvas(QWidget):
         self.setMinimumHeight(260)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setCursor(Qt.CursorShape.CrossCursor)
-        self.setAccessibleName("Photo. Drag across an area to blur it.")
+        self.setAccessibleName(t("Photo. Drag across an area to blur it."))
 
     def set_image(self, image: QImage) -> None:
         self.image, self.areas = image, []
@@ -97,13 +98,14 @@ class PhotosPage(QWidget):
         self.path: Path | None = None
         lay = QVBoxLayout(self)
         lay.setContentsMargins(28, 24, 28, 20)
-        lay.addWidget(page_header("Safe photos",
-                                  "Photos from phones often record where they were taken. Remove that, and blur "
-                                  "faces, name tags or signs, before a photo goes into a report or an AI tool."))
+        lay.addWidget(page_header(t("Safe photos"),
+                                  t("Photos from phones often record where they were taken. Remove that, and blur "
+                                  "faces, name tags or signs, before a photo goes into a report or an AI tool.")))
 
-        self.zone = DropZone("Drop a photo here", "JPEG, PNG, HEIC and other common photo types. "
-                             "The original is never changed.", accept=lambda p: p.suffix.lower() in photos.SUPPORTED)
-        choose = QPushButton("Choose Photo…")
+        self.zone = DropZone(t("Drop a photo here"), t("JPEG, PNG, HEIC and other common photo types. "
+                                                       "The original is never changed."),
+                             accept=lambda p: p.suffix.lower() in photos.SUPPORTED)
+        choose = QPushButton(t("Choose Photo…"))
         choose.clicked.connect(self.choose)
         self.zone.button_row.addWidget(choose)
         self.zone.dropped.connect(lambda paths: self.open_path(paths[0]))
@@ -116,8 +118,8 @@ class PhotosPage(QWidget):
         self.location = error_label()
         self.location.hide()
         lay.addWidget(self.location)
-        self.tip = hint("Drag across each face, name tag, house number or sign that could identify someone. "
-                        "Hidden details such as the camera, date and location are always removed.")
+        self.tip = hint(t("Drag across each face, name tag, house number or sign that could identify someone. "
+                        "Hidden details such as the camera, date and location are always removed."))
         self.tip.hide()
         lay.addWidget(self.tip)
         # Takes the spare height while no photo is open, so it is not spread between the heading and the drop area.
@@ -125,10 +127,10 @@ class PhotosPage(QWidget):
 
         foot = QHBoxLayout()
         self.status = hint("")
-        self.other_btn = QPushButton("Choose Another…")
-        self.undo_btn = QPushButton("Undo Blur")
-        self.show_btn = QPushButton(f"Show in {FILE_MANAGER}")
-        self.save_btn = primary(QPushButton("Save Safe Copy"))
+        self.other_btn = QPushButton(t("Choose Another…"))
+        self.undo_btn = QPushButton(t("Undo Blur"))
+        self.show_btn = QPushButton(t('Show in {FILE_MANAGER}', FILE_MANAGER=t(FILE_MANAGER)))
+        self.save_btn = primary(QPushButton(t("Save Safe Copy")))
         foot.addWidget(self.status, 1)
         for b in (self.other_btn, self.undo_btn, self.show_btn, self.save_btn):
             foot.addWidget(b)
@@ -141,7 +143,8 @@ class PhotosPage(QWidget):
         self.clear()
 
     def choose(self) -> None:
-        path, _ = QFileDialog.getOpenFileName(self, "Choose Photo", "", PHOTO_FILTER)
+        path, _ = QFileDialog.getOpenFileName(self, t("Choose Photo"), "",
+                                              t("Photos ({types});;All files (*)", types=PHOTO_TYPES))
         if path:
             self.open_path(Path(path))
 
@@ -154,7 +157,7 @@ class PhotosPage(QWidget):
         self.path, self.saved = path, None
         self.canvas.set_image(image)
         located = photos.has_location(path)
-        self.location.setText("This photo records the place where it was taken. The safe copy will not."
+        self.location.setText(t("This photo records the place where it was taken. The safe copy will not.")
                               if located else "")
         self.location.setVisible(located)
         for w in (self.canvas, self.tip):
@@ -173,7 +176,7 @@ class PhotosPage(QWidget):
             return
         n = len(self.canvas.areas)
         blurred = f", {n} area{'s' if n != 1 else ''} blurred" if n else ""
-        self.status.setText(f"Saved {self.saved.name}: hidden details removed{blurred}.")
+        self.status.setText(t('Saved {name}: hidden details removed{blurred}.', name=self.saved.name, blurred=blurred))
         self._update_buttons()
 
     def _update_buttons(self) -> None:

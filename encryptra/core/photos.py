@@ -16,6 +16,7 @@ from pathlib import Path
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtGui import QImage, QImageReader, QPainter
 
+from ..i18n import t
 from .filecrypt import free_path
 
 # Each type is read only by its own Qt decoder. Without this, Qt guesses the type from the contents, so a
@@ -71,13 +72,14 @@ def _jpeg_exif(data: bytes) -> bytes:
 def load(path: Path) -> QImage:
     fmt = _FORMAT.get(Path(path).suffix.lower())
     if fmt is None:
-        raise PhotoError(f"{Path(path).name} is not a supported photo type.")
+        raise PhotoError(t('{name} is not a supported photo type.', name=Path(path).name))
     reader = QImageReader(str(path), fmt.encode())
     reader.setAutoDetectImageFormat(False)   # never fall back to guessing the type from the contents
     reader.setAutoTransform(True)   # apply the phone's rotation before the rotation tag is dropped
     image = reader.read()
     if image.isNull():
-        raise PhotoError(f"{Path(path).name} could not be opened as a photo: {reader.errorString()}")
+        raise PhotoError(t("{name} could not be opened as a photo: {error}", name=Path(path).name,
+                           error=reader.errorString()))
     return image
 
 
@@ -107,5 +109,5 @@ def save_safe_copy(src: Path, out_dir: Path, areas: list[QRect]) -> Path:
     suffix = src.suffix.lower() if src.suffix.lower() in _KEEP_TYPE else ".jpg"
     out = free_path(Path(out_dir) / f"{src.stem} (safe){suffix}")
     if not blurred(load(src), areas).save(str(out), quality=92):
-        raise PhotoError(f"{out.name} could not be saved.")
+        raise PhotoError(t('{name} could not be saved.', name=out.name))
     return out

@@ -5,13 +5,14 @@ from __future__ import annotations
 from PySide6.QtCore import QSettings, Qt, Signal
 from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
+from ..i18n import t
 from .common import APP_NAME, TAGLINE, hint, primary
 
 TIMES = 4   # how many openings the tour is shown on
 
 # (title, text, sidebar section to show behind the tour or None)
 STEPS = [
-    (f"Welcome to {APP_NAME}", f"{TAGLINE}<br><br>This short tour shows what each part of the app does. "
+    ("Welcome to {app}", "{tagline}<br><br>This short tour shows what each part of the app does. "
      "Everything happens on this computer: nothing is uploaded and no account is needed.", None),
     ("Hide details before using AI", "Paste a case note or open a Word, Excel, CSV or text file. Names, phone "
      "numbers, places and ID numbers are highlighted and replaced with codes such as [PERSON_1].<br><br>"
@@ -48,7 +49,7 @@ class Tour(QDialog):
 
     def __init__(self, parent=None, offer_stop: bool = True):
         super().__init__(parent)
-        self.setWindowTitle(f"{APP_NAME} Tour")
+        self.setWindowTitle(t('{APP_NAME} Tour', APP_NAME=APP_NAME))
         self.i = 0
         self.step = hint("")
         self.title = QLabel()
@@ -58,10 +59,10 @@ class Tour(QDialog):
         self.body.setTextFormat(Qt.TextFormat.RichText)
         self.body.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.body.setMinimumHeight(130)
-        self.stop = QCheckBox("Don't show this again")
+        self.stop = QCheckBox(t("Don't show this again"))
         self.stop.setVisible(offer_stop)
-        self.skip = QPushButton("Skip Tour")
-        self.back = QPushButton("Back")
+        self.skip = QPushButton(t("Skip Tour"))
+        self.back = QPushButton(t("Back"))
         self.next = primary(QPushButton())
         self.skip.clicked.connect(self.reject)
         self.back.clicked.connect(lambda: self.go(self.i - 1))
@@ -83,12 +84,12 @@ class Tour(QDialog):
     def go(self, i: int) -> None:
         self.i = i
         title, text, section = STEPS[i]
-        self.step.setText(f"Step {i + 1} of {len(STEPS)}")
-        self.title.setText(title)
-        self.body.setText(text)
+        self.step.setText(t("Step {number} of {total}", number=i + 1, total=len(STEPS)))
+        self.title.setText(t(title, app=APP_NAME))
+        self.body.setText(t(text, tagline=t(TAGLINE)))
         self.back.setEnabled(i > 0)
         last = i == len(STEPS) - 1
-        self.next.setText("Finish" if last else "Next")
+        self.next.setText(t("Finish") if last else t("Next"))
         self.skip.setVisible(not last)
         self.next.setFocus()
         if section:
