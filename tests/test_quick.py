@@ -189,3 +189,53 @@ def test_linux_socket_is_in_the_users_own_folder(monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
     name = app_module.server_name()
     assert name.endswith("encryptra.sock") and name != app_module.SERVER_NAME
+
+
+def test_a_second_launch_hands_over_while_the_language_question_is_open(tmp_path, monkeypatch):
+    """Two copies running at once would overwrite each other's saved keys, so the first must listen from the start."""
+    import subprocess
+    import time
+    import uuid
+
+    from encryptra import app as app_module
+
+    class Asked(Exception):
+        pass
+
+    qt = app
+    names = qt.applicationName(), qt.organizationName(), qt.applicationDisplayName(), qt.applicationVersion()
+    style, name = qt.styleSheet(), f"encryptra-test-{uuid.uuid4().hex[:8]}"
+    doc = tmp_path / "note.txt"
+    doc.write_text("x", encoding="utf-8")
+    qt.window, qt.pending, seen = None, [], []
+
+    def question():
+        # A real second program: a thread would share this one's Python lock, and on Windows both would wait.
+        code = ("import sys; from PySide6.QtWidgets import QApplication; from encryptra import app; "
+                "app.server_name = lambda: sys.argv[1]; qt = QApplication([]); "
+                "sys.exit(0 if app.hand_over_to_running_copy([sys.argv[2]]) else 1)")
+        second = subprocess.Popen([sys.executable, "-c", code, app_module.server_name(), str(doc)],
+                                  cwd=Path(__file__).parent.parent)
+        deadline = time.monotonic() + 30
+        while (second.poll() is None or not qt.pending) and time.monotonic() < deadline:
+            qt.processEvents()
+            time.sleep(0.02)
+        seen.append(second.wait(5) == 0)
+        raise Asked
+
+    monkeypatch.setattr(app_module, "server_name", lambda: str(tmp_path / "s") if sys.platform == "linux" else name)
+    monkeypatch.setattr(app_module, "Application", lambda argv: qt)
+    monkeypatch.setattr(app_module, "ask_language_if_needed", question)
+    monkeypatch.setattr(sys, "argv", ["encryptra"])
+    monkeypatch.setattr(sys, "excepthook", sys.excepthook)
+    try:
+        with pytest.raises(Asked):
+            app_module.main()
+        assert seen == [True]           # the second copy found the first, so it closes itself
+        assert qt.pending == [doc]      # and its file waits for the main window
+    finally:
+        qt.setApplicationName(names[0])
+        qt.setOrganizationName(names[1])
+        qt.setApplicationDisplayName(names[2])
+        qt.setApplicationVersion(names[3])
+        qt.setStyleSheet(style)

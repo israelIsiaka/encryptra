@@ -31,7 +31,8 @@ EXTRA = {
         "North-Central", "North-East", "North-West", "South-East", "South-South", "South-West")},
 }
 # Ordinary words or names the word list misses.
-RISKY_EXTRA = {"Georgia", "Jordan", "Chad", "Jersey", "Victoria", "Turkey", "China", "Guinea", "Niger", "America",
+RISKY_EXTRA = {"Cher", "Georgia",
+               "Jordan", "Chad", "Jersey", "Victoria", "Turkey", "China", "Guinea", "Niger", "America",
                "Holland", "Florida", "Carolina", "Virginia", "Alexandria", "Lucia", "Montana", "Sofia", "Valencia",
                "Bristol", "Wales", "Washington", "Kent", "Devon", "Lincoln", "Chester", "Durham", "Essex", "Hampshire",
                # Generic words in other languages, and first names or surnames.

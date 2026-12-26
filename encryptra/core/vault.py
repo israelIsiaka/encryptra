@@ -20,6 +20,8 @@ from pathlib import Path
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from ..i18n import t
+
 FORMAT = "encryptra-vault"
 VERSION = 1
 # scrypt at OWASP's recommended cost: ~128 MB and well under a second on a modest laptop.
@@ -113,7 +115,7 @@ class Vault:
 
     def create(self, password: str) -> None:
         if len(password) < MIN_PASSWORD:
-            raise VaultError(f"Use at least {MIN_PASSWORD} characters.")
+            raise VaultError(t('Use at least {MIN_PASSWORD} characters.', MIN_PASSWORD=MIN_PASSWORD))
         self._set_password(password)
         self.entries, self.settings = [], Settings()
         self.save()
@@ -123,14 +125,14 @@ class Vault:
         kdf = outer["kdf"]
         # A changed or damaged file must not be able to weaken the key or ask for unlimited memory.
         if not (2**14 <= kdf.get("n", 0) <= 2**20 and 1 <= kdf.get("r", 0) <= 16 and 1 <= kdf.get("p", 0) <= 4):
-            raise VaultError("The key vault is damaged: its password settings are not valid.")
+            raise VaultError(t("The key vault is damaged: its password settings are not valid."))
         try:
             key = _derive(password, _unb64(kdf["salt"]), kdf["n"], kdf["r"], kdf["p"])
             inner = AESGCM(key).decrypt(_unb64(outer["nonce"]), _unb64(outer["data"]), FORMAT.encode())
         except InvalidTag:
-            raise WrongPassword("That password does not open this vault.") from None
+            raise WrongPassword(t("That password does not open this vault.")) from None
         except (ValueError, KeyError, TypeError) as exc:
-            raise VaultError(f"The key vault is damaged: {exc}") from None
+            raise VaultError(t('The key vault is damaged: {exc}', exc=exc)) from None
         data = json.loads(inner)
         fields = Entry.__dataclass_fields__   # ignore fields added by newer versions
         self.entries = [Entry(**{k: v for k, v in e.items() if k in fields}) for e in data.get("entries", [])]
@@ -145,7 +147,7 @@ class Vault:
 
     def change_password(self, old: str, new: str) -> None:
         if len(new) < MIN_PASSWORD:
-            raise VaultError(f"Use at least {MIN_PASSWORD} characters.")
+            raise VaultError(t('Use at least {MIN_PASSWORD} characters.', MIN_PASSWORD=MIN_PASSWORD))
         Vault(self.path).unlock(old)   # raises WrongPassword
         self._set_password(new)
         self.save()
@@ -162,16 +164,16 @@ class Vault:
         try:
             outer = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            raise VaultError(f"The key vault could not be read: {exc}") from None
+            raise VaultError(t('The key vault could not be read: {exc}', exc=exc)) from None
         if outer.get("format") != FORMAT:
-            raise VaultError("This is not an Encryptra key vault.")
+            raise VaultError(t("This is not an Encryptra key vault."))
         if outer.get("version", 0) > VERSION:
-            raise VaultError("This vault was made by a newer version of the app. Please update.")
+            raise VaultError(t("This vault was made by a newer version of the app. Please update."))
         return outer
 
     def save(self) -> None:
         if self._key is None:
-            raise VaultError("The vault is locked.")
+            raise VaultError(t("The vault is locked."))
         inner = json.dumps({"entries": [asdict(e) for e in self.entries],
                             "settings": asdict(self.settings)}).encode("utf-8")
         nonce = secrets.token_bytes(12)

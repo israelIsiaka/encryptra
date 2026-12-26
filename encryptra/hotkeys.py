@@ -14,6 +14,8 @@ from collections.abc import Callable
 from PySide6.QtCore import QAbstractNativeEventFilter, QCoreApplication, QKeyCombination, QSettings, Qt, QTimer
 from PySide6.QtGui import QKeySequence
 
+from .i18n import t
+
 MOD = Qt.KeyboardModifier
 # Qt calls the Command key "Ctrl" on macOS and the Control key "Meta".
 _MODS = (MOD.ControlModifier, MOD.AltModifier, MOD.ShiftModifier, MOD.MetaModifier)
@@ -26,20 +28,22 @@ class ShortcutError(Exception):
 def check(seq: QKeySequence) -> QKeyCombination:
     """The single key combination in seq, if it is safe to take over in every app. Raises ShortcutError."""
     if seq.count() != 1:
-        raise ShortcutError("Press one key combination.")
+        raise ShortcutError(t("Press one key combination."))
     combo = seq[0]
     mods = combo.keyboardModifiers() & (MOD.ControlModifier | MOD.AltModifier | MOD.ShiftModifier | MOD.MetaModifier)
     # A shortcut with one modifier (Ctrl+L) would be taken away from every other app.
     if sum(bool(mods & m) for m in _MODS) < 2:
-        raise ShortcutError("Use at least two of Ctrl, Shift, Alt" + (" or Command" if sys.platform == "darwin" else "")
-                            + " with a letter, number or F-key, so it does not clash with other apps.")
+        raise ShortcutError(t("Use at least two of {keys} with a letter, number or F-key, so it does not clash "
+                              "with other apps.",
+                              keys=t("Command, Control, Option or Shift") if sys.platform == "darwin"
+                              else t("Ctrl, Alt or Shift")))
     if sys.platform == "win32" and mods & MOD.MetaModifier:
-        raise ShortcutError("Windows keeps the Windows key for itself. Use Ctrl, Shift or Alt.")
+        raise ShortcutError(t("Windows keeps the Windows key for itself. Use Ctrl, Shift or Alt."))
     if sys.platform == "darwin" and not mods & (MOD.ControlModifier | MOD.MetaModifier):
         # Since macOS 15, shortcuts made only of Option and Shift are refused for apps like this one.
-        raise ShortcutError("Include Command or Control.")
+        raise ShortcutError(t("Include Command or Control."))
     if _key_code(combo.key()) is None:
-        raise ShortcutError("Use a letter, a number or F1 to F12 as the last key.")
+        raise ShortcutError(t("Use a letter, a number or F1 to F12 as the last key."))
     return combo
 
 
@@ -89,7 +93,7 @@ class Hotkeys:
         """Raises ShortcutError if the shortcut is not allowed or another app already has it."""
         combo = check(seq)
         if self._native is None:
-            raise ShortcutError("Shortcuts in other apps work on Windows and macOS only.")
+            raise ShortcutError(t("Shortcuts in other apps work on Windows and macOS only."))
         hid, self._next = self._next, self._next + 1
         self._native.register(hid, combo, label(seq))
         self._callbacks[hid] = callback
@@ -132,8 +136,8 @@ class _Windows(QAbstractNativeEventFilter):
         if not self._user32.RegisterHotKey(None, hid, mods, _key_code(combo.key())):
             err = ctypes.get_last_error()
             if err == self.ERROR_HOTKEY_ALREADY_REGISTERED:
-                raise ShortcutError(f"Another app already uses {name}. Choose a different shortcut.")
-            raise ShortcutError(f"Windows did not accept {name} (error {err}).")
+                raise ShortcutError(t("Another app already uses {name}. Choose a different shortcut.", name=name))
+            raise ShortcutError(t("Windows did not accept {name} (error {err}).", name=name, err=err))
 
     def unregister(self, hid: int) -> None:
         self._user32.UnregisterHotKey(None, hid)
@@ -196,9 +200,9 @@ class _Mac:
         err = self._c.RegisterEventHotKey(_key_code(combo.key()), mods, self.HotKeyID(self.SIGNATURE, hid),
                                           self._target, self.EXCLUSIVE, ctypes.byref(ref))
         if err == self.HOTKEY_EXISTS:
-            raise ShortcutError(f"Another app already uses {name}. Choose a different shortcut.")
+            raise ShortcutError(t("Another app already uses {name}. Choose a different shortcut.", name=name))
         if err:
-            raise ShortcutError(f"macOS did not accept {name} (error {err}).")
+            raise ShortcutError(t("macOS did not accept {name} (error {err}).", name=name, err=err))
         self._refs[hid] = ref
 
     def unregister(self, hid: int) -> None:

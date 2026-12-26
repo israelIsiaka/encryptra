@@ -5211,6 +5211,7 @@ RISKY = frozenset({
     'Centrale',
     'Centre',
     'Chad',
+    'Cher',
     'Chin',
     'China',
     'Clarendon',

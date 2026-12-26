@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 
 from ..core.masking import KINDS, Session, _norm, apply, restore, with_note
 from ..core.vault import KIND_MASK, Vault, VaultError, WrongPassword
+from ..i18n import day, found_by, plural, t
 from .common import SECRET_CLEAR_SECONDS, copy_secret, error_label, hint, primary
 from .hide_page import KEEP_NOTE, MAX_OPEN_MB, settings_detector
 
@@ -59,10 +60,10 @@ class QuickPopup(QWidget):
         ll.addWidget(self.lock_hint)
         self.password = QLineEdit()
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
-        self.password.setAccessibleName("Master password")
+        self.password.setAccessibleName(t("Master password"))
         self.password.returnPressed.connect(self.unlock)
         self.lock_error = error_label()
-        self.unlock_button = unlock = primary(QPushButton("Unlock"))
+        self.unlock_button = unlock = primary(QPushButton(t("Unlock")))
         unlock.clicked.connect(self.unlock)
         ll.addWidget(self.password)
         ll.addWidget(self.lock_error)
@@ -74,26 +75,26 @@ class QuickPopup(QWidget):
         wl.setContentsMargins(0, 0, 0, 0)
         self.status = hint("")
         self.found = QListWidget()
-        self.found.setAccessibleName("Details found")
+        self.found.setAccessibleName(t("Details found"))
         self.found.setMaximumHeight(130)
         self.found.itemChanged.connect(self._toggled)
         self.sessions = QComboBox()
-        self.sessions.setAccessibleName("Text it came from")
+        self.sessions.setAccessibleName(t("Text it came from"))
         self.sessions.currentIndexChanged.connect(self._show_restore)
         self.result = QPlainTextEdit()
         self.result.setReadOnly(True)
         self.result.setMaximumHeight(140)
-        self.result.setAccessibleName("Result")
+        self.result.setAccessibleName(t("Result"))
         row = QHBoxLayout()
-        self.cancel_btn = QPushButton("Close")
+        self.cancel_btn = QPushButton(t("Close"))
         self.cancel_btn.clicked.connect(self.close)
         self.copy_btn = primary(QPushButton())
         self.copy_btn.clicked.connect(self.copy)
         row.addStretch(1)
         row.addWidget(self.cancel_btn)
         row.addWidget(self.copy_btn)
-        self.found_label = QLabel("Details found. Untick anything that is safe to share.")
-        self.from_label = QLabel("Text it came from:")
+        self.found_label = QLabel(t("Details found. Untick anything that is safe to share."))
+        self.from_label = QLabel(t("Text it came from:"))
         for w in (self.status, self.found_label, self.found, self.from_label, self.sessions, self.result):
             wl.addWidget(w)
         wl.addLayout(row)
@@ -114,13 +115,13 @@ class QuickPopup(QWidget):
         self.closer.stop()
         self.mode = mode
         self.text = QGuiApplication.clipboard().text()
-        self.setWindowTitle("Hide Details" if mode == HIDE else "Restore Details")
+        self.setWindowTitle(t("Hide Details") if mode == HIDE else t("Restore Details"))
         if self.vault.unlocked:
             self._show_work()
         else:
             set_up = self.vault.exists()   # no master password yet: nothing to unlock, so say where to go
-            self.lock_hint.setText("The app is locked. Enter your master password to continue." if set_up
-                                   else "Encryptra is not set up yet. Open it and create a master password first.")
+            self.lock_hint.setText(t("The app is locked. Enter your master password to continue.") if set_up
+                                   else t("Encryptra is not set up yet. Open it and create a master password first."))
             self.password.setVisible(set_up)
             self.unlock_button.setVisible(set_up)
             self.password.clear()
@@ -144,7 +145,7 @@ class QuickPopup(QWidget):
 
     def unlock(self) -> None:
         if not self.vault.exists():
-            self.lock_error.setText("Open Encryptra to set it up first.")
+            self.lock_error.setText(t("Open Encryptra to set it up first."))
             return
         try:
             self.vault.unlock(self.password.text())
@@ -165,19 +166,20 @@ class QuickPopup(QWidget):
             w.setVisible(hide)
         for w in (self.from_label, self.sessions):
             w.setVisible(not hide)
-        self.copy_btn.setText("Hide Details" if hide else "Copy Real Version")
+        self.copy_btn.setText(t("Hide Details") if hide else t("Copy Real Version"))
         self.copy_btn.setEnabled(False)
-        self.cancel_btn.setText("Cancel")
+        self.cancel_btn.setText(t("Cancel"))
         self.found.clear()
         self.result.clear()
         self.result.setVisible(False)
 
         if not self.text.strip():
-            self.status.setText("Nothing has been copied. Select the text, copy it, then press the shortcut again.")
+            self.status.setText(t("Nothing has been copied. Select the text, copy it, then press the shortcut again."))
             self._only_status()
             return
         if len(self.text) > MAX_OPEN_MB * 1024 * 1024:
-            self.status.setText(f"The copied text is larger than {MAX_OPEN_MB} MB. Open it in the app instead.")
+            self.status.setText(t("The copied text is larger than {MAX_OPEN_MB} MB. Open it in the app instead.",
+                                  MAX_OPEN_MB=MAX_OPEN_MB))
             self._only_status()
             return
         self.result.setVisible(True)
@@ -187,7 +189,7 @@ class QuickPopup(QWidget):
     def _only_status(self) -> None:
         for w in (self.found_label, self.found, self.from_label, self.sessions):
             w.hide()
-        self.cancel_btn.setText("Close")
+        self.cancel_btn.setText(t("Close"))
 
     # ---- hide -------------------------------------------------------------------
     def _start_hide(self) -> None:
@@ -197,8 +199,9 @@ class QuickPopup(QWidget):
         self.result.setPlainText(self.text)
         self.found.setVisible(False)
         self.found_label.setVisible(False)
-        self.status.setText("This is the text you copied. Click Hide Details to replace personal details with codes.")
-        self.copy_btn.setText("Hide Details")
+        self.status.setText(t("This is the text you copied. Click Hide Details to replace personal details with "
+                              "codes."))
+        self.copy_btn.setText(t("Hide Details"))
         self.copy_btn.setEnabled(True)
 
     def _mask(self) -> None:
@@ -211,7 +214,7 @@ class QuickPopup(QWidget):
             if key in seen:
                 continue
             seen.add(key)
-            item = QListWidgetItem(f"{d.text}   ·   {d.label or KINDS[d.kind]}")
+            item = QListWidgetItem(f"{d.text}   ·   {found_by(d.label or KINDS[d.kind], KINDS[d.kind])}")
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if d.enabled else Qt.CheckState.Unchecked)
             item.setData(Qt.ItemDataRole.UserRole, key)
@@ -219,7 +222,7 @@ class QuickPopup(QWidget):
         self.found.blockSignals(False)
         self.found.setVisible(bool(seen))
         self.found_label.setVisible(bool(seen))
-        self.copy_btn.setText("Copy Safe Version")
+        self.copy_btn.setText(t("Copy Safe Version"))
         self._show_hide()
         self.adjustSize()
 
@@ -235,9 +238,11 @@ class QuickPopup(QWidget):
         self.result.setPlainText(apply(self.text, hidden, Session()))
         n = len({_norm(d.text) for d in hidden})
         unticked = len({_norm(d.text) for d in self.detections if not d.enabled})
-        msg = f"{n} detail{'s' if n != 1 else ''} will be hidden." if n else "No personal details were found."
+        msg = plural(n, "1 detail will be hidden.", "{n} details will be hidden.") if n \
+            else t("No personal details were found.")
         if unticked:
-            msg += f" {unticked} unticked item{'s' if unticked != 1 else ''} will stay visible: check them first."
+            msg += " " + plural(unticked, "1 unticked item will stay visible: check it first.",
+                                "{n} unticked items will stay visible: check them first.")
         self.status.setText(msg)
         self.copy_btn.setEnabled(True)
 
@@ -248,11 +253,11 @@ class QuickPopup(QWidget):
         self.sessions.blockSignals(True)
         self.sessions.clear()
         for e in sorted(entries, key=lambda e: e.created, reverse=True):
-            when = datetime.fromisoformat(e.created).strftime("%d %b %Y, %H:%M")
+            when = day(datetime.fromisoformat(e.created), time=True)
             self.sessions.addItem(f"{e.label}  ·  {when}", e.id)
         self.sessions.blockSignals(False)
         if not entries:
-            self.status.setText("Nothing has been hidden yet, so there is nothing to restore.")
+            self.status.setText(t("Nothing has been hidden yet, so there is nothing to restore."))
             self.result.hide()
             return
         if best is not None:
@@ -265,8 +270,8 @@ class QuickPopup(QWidget):
             return
         text, n = restore(self.text, entry.mapping)
         self.result.setPlainText(text)
-        self.status.setText(f"{n} detail{'s' if n != 1 else ''} filled back in." if n else
-                            "No codes from this text were found in the copied reply. Choose the text it came from.")
+        self.status.setText(plural(n, "1 detail filled back in.", "{n} details filled back in.") if n else
+                            t("No codes from this text were found in the copied reply. Choose the text it came from."))
         self.copy_btn.setEnabled(n > 0)
 
     # ---- result -----------------------------------------------------------------
@@ -277,18 +282,20 @@ class QuickPopup(QWidget):
         if self.mode == HIDE:
             session = Session()
             safe = apply(self.text, [d for d in self.detections if d.enabled], session)
-            label = "Quick hide: " + " ".join(safe.split()[:6])   # safe words only: shown on screen and in file names
+            # Safe words only: shown on screen and in file names.
+            label = t("Quick hide: {words}", words=" ".join(safe.split()[:6]))
             self.vault.add(KIND_MASK, label, mapping=session.mapping)
             # Replaces the real text on the clipboard, so it is not pasted anywhere by mistake.
             QGuiApplication.clipboard().setText(with_note(safe))
             self.saved.emit()
-            self.status.setText("Safe version copied. Paste it into your AI tool."
-                                + (KEEP_NOTE if session.mapping else ""))
+            self.status.setText(t("Safe version copied. Paste it into your AI tool.")
+                                + (t(KEEP_NOTE) if session.mapping else ""))
         else:
             copy_secret(self.result.toPlainText())
-            self.status.setText(f"Copied. It is removed from the clipboard after {SECRET_CLEAR_SECONDS} seconds.")
+            self.status.setText(t("Copied. It is removed from the clipboard after {seconds} seconds.",
+                                  seconds=SECRET_CLEAR_SECONDS))
         self.copy_btn.setEnabled(False)
-        self.copy_btn.setText("Copied")
+        self.copy_btn.setText(t("Copied"))
         self.closer.start()
 
     def closeEvent(self, event) -> None:

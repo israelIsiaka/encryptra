@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from ..i18n import every_language, t
 from .pii import _LO, _UP, KINDS, PATTERN_KINDS, find_clues, find_patterns, find_regions, find_sensitive
 
 # Source decides who wins when two detections overlap, and what is ticked by default.
@@ -254,7 +255,7 @@ AI_NOTE = ("Note for the AI: the codes in square brackets stand in for private d
 
 def with_note(safe: str) -> str:
     """The safe text with AI_NOTE on top, when anything was hidden."""
-    return f"{AI_NOTE}\n\n{safe}" if _TOKEN.search(safe) else safe
+    return f"{t(AI_NOTE)}\n\n{safe}" if _TOKEN.search(safe) else safe
 
 
 def restore(text: str, mapping: dict[str, str]) -> tuple[str, int]:
@@ -271,7 +272,10 @@ def restore(text: str, mapping: dict[str, str]) -> tuple[str, int]:
         count += 1
         return value
 
-    text = re.sub(re.escape(AI_NOTE) + r"\s*", "", text)  # the AI or the user may paste the note back
+    for note in every_language(AI_NOTE):  # the AI or the user may paste the note back
+        # Word and AI tools change straight apostrophes and the space before a French colon.
+        rx = r"\s*".join(map(re.escape, note.split())).replace("'", "['’]")
+        text = re.sub(rx + r"\s*", "", text)
     return _TOKEN.sub(swap, text), count
 
 
